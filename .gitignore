@@ -47,3 +47,12 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Raw Data
+Data/Raw/*
+
+# Big files
+*.nc
+
+# Metadata
+Data/Processed/Downloaded_ESMs/*.status
