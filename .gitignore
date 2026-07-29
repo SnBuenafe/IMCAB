@@ -56,3 +56,4 @@ Data/Raw/*
 
 # Metadata
 Data/Processed/Downloaded_ESMs/*.status
+*.DS_Store
