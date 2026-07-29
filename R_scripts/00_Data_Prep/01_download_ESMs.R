@@ -1,5 +1,5 @@
 # DESCRIPTION: Download ESM outputs
-# Written by: Tin Buenafe
+# Written by: Tin Buenafe (k.buenafe@uq.edu.au)
 # Last modified: 25/07/2026
 
 
@@ -10,7 +10,7 @@ library(hotrstuff)
 library(here)
 
 # Define variable
-variable <- "o2os"
+variable <- "intpp"
 
 # Define library
 INDIR <- here("Data", "Raw", variable)
