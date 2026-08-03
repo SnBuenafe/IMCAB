@@ -17,7 +17,7 @@ VAR <- "tos"
 
 # Define directories
 INDIR <- here("Data", "Processed", "Regridded", VAR)
-OUTDIR <- here("Data", "Processed", "RoC", VAR)
+OUTDIR <- here("Data", "Processed", "Raw_Metrics", "RoC", VAR)
 
 # Load global grid
 glob_ras <- here("Data", "global_raster.tif") %>%
