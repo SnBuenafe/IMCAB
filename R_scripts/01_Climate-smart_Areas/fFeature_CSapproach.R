@@ -8,18 +8,6 @@
 # - made the function `terra`-friendly
 # - changed metricDF (to metric) from data.frame input to raster
 
-# load trial metric
-# velocity
-metric <- here("Data", "Processed", "Ensemble", "tos_ensemble_ssp370_velocity.tif") %>%
-  rast() %>%
-  subset("voccMag")
-
-metric <- crop(metric, natl, mask = TRUE)
-
-
-percentile <- 30
-direction <- -1
-
 
 fFeature_CSapproach <- function(percentile, # cut-off threshold for determining whether an area is a climate priority area or not. Note that the percentile here is the lower limit of the threshold
                                 metric, # climate metric data.frame with 'metric' as the column name of the metric values per planning unit. This should also have a column for the cellID

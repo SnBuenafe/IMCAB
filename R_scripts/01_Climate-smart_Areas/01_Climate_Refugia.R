@@ -43,7 +43,7 @@ pclimate_refugia_global <- function(x) {
                             direction = -1 # low values = climate-smart
                             )
 
-  writeRaster(cr, filename = here("Data", "Climate-smart_Areas", paste0("climate_refugia_global_", x, "_velocity.tif"))) # save raster
+  writeRaster(cr, filename = here("Data", "Climate-smart_Areas", paste0("climate_refugia_global_", x, "_velocity.tif")), overwrite = TRUE) # save raster
 
 }
 
@@ -67,7 +67,7 @@ pclimate_refugia_natl <- function(x) {
                             direction = -1 # low values = climate-smart
   )
 
-  writeRaster(cr, filename = here("Data", "Climate-smart_Areas", paste0("climate_refugia_natl_", x, "_velocity.tif"))) # save raster
+  writeRaster(cr, filename = here("Data", "Climate-smart_Areas", paste0("climate_refugia_natl_", x, "_velocity.tif")), overwrite = TRUE) # save raster
 
 }
 
