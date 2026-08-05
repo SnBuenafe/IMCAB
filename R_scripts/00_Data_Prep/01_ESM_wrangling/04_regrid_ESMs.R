@@ -13,10 +13,14 @@ library(here)
 tic()
 cat("Beginning regridding\n")
 
+# Define parameters
+VAR <- "intpp"
+
 # Define directories
 IN_DIR <- here("Data", "Processed", "Merged")
-OUT_DIR <- here("Data", "Processed", "Regridded")
+OUT_DIR <- here("Data", "Processed", "Regridded", VAR)
 
+if(!dir.exists(OUT_DIR)){dir.create(OUT_DIR, recursive = TRUE)}
 
 # Regridding climate models -----------------------------------------------
 

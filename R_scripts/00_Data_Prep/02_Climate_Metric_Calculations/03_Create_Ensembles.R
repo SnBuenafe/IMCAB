@@ -13,9 +13,12 @@ library(hotrstuff)
 library(purrr)
 
 # Define parameters
-MET <- "velocity" # or velocity
-# VAR <- "tos"
-MODEL_LIST <- c("ACCESS-ESM1-5", "BCC-CSM2-MR", "CMCC-CM2-SR5", "CMCC-ESM2", "FGOALS-f3-L", "FGOALS-g3", "GFDL-ESM4", "GISS-E2-1-G", "MCM-UA-1-0", "MIROC6", "MPI-ESM1-2-HR", "MPI-ESM1-2-LR", "MRI-ESM2-0", "NorESM2-LM")
+MET <- "RoC" # RoC or velocity
+VAR <- "intpp"
+MODEL_LIST <- c("ACCESS-ESM1-5", "CMCC-ESM2", "MPI-ESM1-2-HR", "MPI-ESM1-2-LR", "NorESM2-LM") # model list for intpp
+# MODEL_LIST <- c("ACCESS-ESM1-5", "CMCC-ESM2", "MPI-ESM1-2-HR", "MPI-ESM1-2-LR", "NorESM2-LM") # model list for o2os
+# MODEL_LIST <- c("CMCC-ESM2") # model list for phos
+# MODEL_LIST <- c("ACCESS-ESM1-5", "BCC-CSM2-MR", "CMCC-CM2-SR5", "CMCC-ESM2", "FGOALS-f3-L", "FGOALS-g3", "GFDL-ESM4", "GISS-E2-1-G", "MCM-UA-1-0", "MIROC6", "MPI-ESM1-2-HR", "MPI-ESM1-2-LR", "MRI-ESM2-0", "NorESM2-LM") # model list for tos
 SCENARIO_LIST <- c("ssp126", "ssp245", "ssp370", "ssp585")
 
 # Define directories
@@ -146,6 +149,4 @@ pmake_ensemble <- function(s) {
 }
 
 walk(SCENARIO_LIST, pmake_ensemble)
-
-
 

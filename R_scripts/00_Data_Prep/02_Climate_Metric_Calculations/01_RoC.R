@@ -13,11 +13,14 @@ library(terra)
 library(purrr)
 
 # Define variable
-VAR <- "tos"
+VAR <- "intpp"
 
 # Define directories
 INDIR <- here("Data", "Processed", "Regridded", VAR)
 OUTDIR <- here("Data", "Processed", "Raw_Metrics", "RoC", VAR)
+
+# Make that all directories exist
+if(!dir.exists(OUTDIR)){dir.create(OUTDIR, recursive = TRUE)}
 
 # Load global grid
 glob_ras <- here("Data", "global_raster.tif") %>%

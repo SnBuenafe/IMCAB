@@ -19,6 +19,9 @@ VAR <- "tos"
 INDIR <- here("Data", "Processed", "Regridded", VAR)
 OUTDIR <- here("Data", "Processed", "Raw_Metrics", "Velocity")
 
+# Make that all directories exist
+if(!dir.exists(OUTDIR)){dir.create(OUTDIR, recursive = TRUE)}
+
 # Load global grid
 glob_ras <- here("Data", "global_raster.tif") %>%
   rast()
