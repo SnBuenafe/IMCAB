@@ -1,3 +1,5 @@
+# Load packages
+
 library(shiny)
 library(ggplot2)
 library(dplyr)
@@ -9,7 +11,6 @@ library(tidyterra)
 library(ggnewscale)
 library(purrr)
 library(RColorBrewer)
-
 
 # Load data R scripts -----------------------------------------------------
 
@@ -77,7 +78,7 @@ ui <- fluidPage(
                          choices = list("Important Marine Mammal Areas (IMMA)" = "imma",
                                         "Important Shark and Ray Areas (ISRA)" = "isra",
                                         "Key Biodiversity Areas" = "kba",
-                                        "Ecologically and Biologically Significant Marine Areas" = "ebsa",
+                                        "Ecologically or Biologically Significant Marine Areas" = "ebsa",
                                         "Vulnerable Marine Ecoystems (VME)" = "vme",
                                         "Particularly Sensitive Sea Areas (PSSA)" = "pssa",
                                         "Areas of Particular Environmental Interest (APEI)" = "apei",
@@ -269,38 +270,6 @@ server <- function(input, output, session) {
       theme(legend.title = element_blank())
   }) %>%
     bindEvent(input$update_plot)
-
-  # # Reactive expression for filtered data
-  # filtered_data <- reactive({
-  #   climate_data %>%
-  #     filter(model %in% input$models,
-  #            scenario == input$scenario,
-  #            year >= input$year_range[1],
-  #            year <= input$year_range[2])
-  # })
-  #
-  # # Main climate plot
-  # output$climate_plot <- renderPlot({
-  #   data <- filtered_data()
-  #
-  #   if (nrow(data) == 0) {
-  #     return(ggplot() +
-  #              annotate("text", x = 0.5, y = 0.5,
-  #                       label = "No data available for selected filters") +
-  #              theme_void())
-  #   }
-  #
-  #   ggplot(data, aes(x = year, y = mean_tos, colour = model)) +
-  #     geom_line(linewidth = 1) +
-  #     geom_point(size = 1.5, alpha = 0.7) +
-  #     labs(title = paste("Mean Sea Surface Temperature -", input$scenario, "Scenario"),
-  #          x = "Year",
-  #          y = "Mean Temperature (°C)",
-  #          colour = "Climate Model") +
-  #     theme_minimal() +
-  #     theme(legend.position = "bottom",
-  #           plot.title = element_text(size = 14, hjust = 0.5))
-  # })
   #
   # # Simple data summary
   # output$data_summary <- renderPrint({
