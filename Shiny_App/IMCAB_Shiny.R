@@ -8,6 +8,7 @@ library(sf)
 library(tidyterra)
 library(ggnewscale)
 library(purrr)
+library(RColorBrewer)
 
 
 # Load data R scripts -----------------------------------------------------
@@ -54,14 +55,15 @@ ui <- fluidPage(
                                   "SSP3-7.0" = "ssp370",
                                   "SSP5-8.5" = "ssp585")),
 
-      checkboxGroupInput("climate_layers",
-                         "Select projected climate data:",
-                         choices = list("Rate of warming (degrees C)" = "tos",
-                                        "Rate of ocean acidification (pH)" = "phos",
-                                        "Rate of ocean deoxygenation (o2)" = "o2os",
-                                        "Rate of change in primary productivity (NPP)" = "intpp",
-                                        "Sum of annual cumulative MHW intensity" = "MHW",
-                                        "Climate velocity (km/yr)" = "velocity")),
+      radioButtons("climate_layers",
+                   "Select projected climate data:",
+                   choices = list("Rate of warming (degrees C)" = "tos",
+                                  "Rate of ocean acidification (pH)" = "phos",
+                                  "Rate of ocean deoxygenation (o2)" = "o2os",
+                                  "Rate of change in primary productivity (NPP)" = "intpp",
+                                  "Sum of annual cumulative MHW intensity" = "MHW",
+                                  "Climate velocity (km/yr)" = "velocity",
+                                  "None" = "none")),
 
       radioButtons("scenario_climate_layers",
                    "Select scenario for climate layers:",
@@ -106,6 +108,19 @@ ui <- fluidPage(
 # Server ------------------------------------------------------------------
 
 server <- function(input, output, session) {
+
+  # reactive expression for climate layers
+  load_climate <- eventReactive(input$update_plot, {
+
+    if(input$climate_layers != "none") {
+
+      # can only choose one climate layer
+      climate_layers <- here("Data", "Shiny_Data", "climate_layers.tif") %>%
+        rast()
+
+    }
+
+  }, ignoreNULL = FALSE)
 
   # reactive expression for climate-smart areas
   load_cs_areas <- eventReactive(input$update_plot, {
@@ -161,10 +176,58 @@ server <- function(input, output, session) {
 
   output$natl_plot <- renderPlot({
 
-    # load climate-smart areas
-    climate_smart_areas <- load_cs_areas()
-
     gg <- ggplot() # Make default plot
+
+    if(!is.null(input$climate_smart_areas)) {
+      climate_smart_areas <- load_cs_areas() # load climate-smart areas
+    }
+
+    if(!is.null(input$climate_layers)) {
+      climate_layers <- load_climate() # load climate layers
+    }
+
+    if("none" != input$climate_layers) {
+
+      climate_data <- climate_layers %>%
+        subset(paste0(input$climate_layers, "_", input$scenario_climate_layers))
+
+      names(climate_data) <- "climate"
+
+      gg <- gg +
+        new_scale_fill() +
+        new_scale_color() +
+        geom_spatraster(data = climate_data, aes(fill = climate), alpha = 0.7)
+
+      if("tos" == input$climate_layers) {
+        pal <- rev(brewer.pal(9, "RdYlBu"))
+      }
+
+      if("o2os" == input$climate_layers) {
+        pal <- rev(brewer.pal(9, "PuBu"))
+      }
+
+      if("phos" == input$climate_layers) {
+        pal <- rev(brewer.pal(9, "RdPu"))
+      }
+
+      if("intpp" == input$climate_layers) {
+        pal <- rev(brewer.pal(9, "GnBu"))
+      }
+
+      if("MHW" == input$climate_layers) {
+        pal <- brewer.pal(9, "Reds")
+      }
+
+      if("velocity" == input$climate_layers) {
+        pal <- rev(brewer.pal(9, "RdBu"))
+      }
+
+      gg <- gg +
+        scale_fill_continuous(palette = pal,
+                              na.value = "transparent")
+
+
+    }
 
     if("climate_refugia" %in% input$climate_smart_areas) {
 

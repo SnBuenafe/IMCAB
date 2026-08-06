@@ -1,5 +1,4 @@
 # DESCRIPTION: Prepare climate-smart areas data
-# Saving as .rda
 # Written by: Tin Buenafe (k.buenafe@uq.edu.au)
 # Last modified: 05/08/2026
 
