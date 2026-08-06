@@ -54,6 +54,7 @@ Data/Raw/*
 # Big files
 *.nc
 *.tif
+*.zip
 
 # Metadata
 Data/Processed/Downloaded_ESMs/*.status
