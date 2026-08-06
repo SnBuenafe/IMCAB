@@ -174,7 +174,6 @@ server <- function(input, output, session) {
 
   }, ignoreNULL = FALSE)
 
-
   output$natl_plot <- renderPlot({
 
     gg <- ggplot() # Make default plot
@@ -241,7 +240,8 @@ server <- function(input, output, session) {
         new_scale_fill() +
         new_scale_color() +
         geom_sf(data = refugia, aes(fill = climate_refugia, color = climate_refugia), na.rm = TRUE, alpha = 0.7) +
-        scale_fill_manual(values = c("Climate Refugia" = "#405f73"),
+        scale_fill_manual(name = "Climate Refugia",
+                          values = c("Climate Refugia" = "#405f73"),
                           aesthetics = c("fill", "color"),
                           na.value = NA)
     }
@@ -257,9 +257,77 @@ server <- function(input, output, session) {
         new_scale_fill() +
         new_scale_color() +
         geom_sf(data = risk, aes(fill = high_risk, color = high_risk), na.rm = TRUE, alpha = 0.7) +
-        scale_fill_manual(values = c("High Climate Risk Areas" = "#f06060"),
+        scale_fill_manual(name = "High Climate Risk Areas",
+                          values = c("High Climate Risk Areas" = "#f06060"),
                           aesthetics = c("fill", "color"),
                           na.value = NA)
+
+    }
+
+    if("imma" %in% input$non_climate_layers) {
+
+      imma <- here("Data", "Shiny_Data", "imma_natl.gpkg") %>%
+        vect()
+
+      gg <- gg +
+        new_scale_color() +
+        new_scale_fill() +
+        geom_sf(data = imma, aes(fill = "IMMA", color = "IMMA"), size = 1, alpha = 0.7) +
+        scale_fill_manual(name = "IMMA",
+                          values = "#a3c9d9") +
+        scale_color_manual(name = "IMMA",
+                          values = "#a3c9d9")
+
+    }
+
+    if("isra" %in% input$non_climate_layers) {
+
+      isra <- here("Data", "Shiny_Data", "isra_natl.gpkg") %>%
+        vect()
+
+      gg <- gg +
+        new_scale_color() +
+        new_scale_fill() +
+        geom_sf(data = isra, aes(fill = "ISRA", color = "ISRA"),
+                size = 1, alpha = 0.7) +
+        scale_fill_manual(name = "ISRA",
+                          values = "#f2a03d") +
+        scale_color_manual(name = "ISRA",
+                          values = "#f2a03d")
+
+    }
+
+    if("kba" %in% input$non_climate_layers) {
+
+      kba <- here("Data", "Shiny_Data", "kba_natl.gpkg") %>%
+        vect()
+
+      gg <- gg +
+        new_scale_color() +
+        new_scale_fill() +
+        geom_sf(data = kba, aes(fill = "KBA", color = "KBA"),
+                size = 1, alpha = 0.7) +
+        scale_fill_manual(name = "KBA",
+                          values = "#d99066") +
+        scale_color_manual(name = "KBA",
+                           values = "#d99066")
+
+    }
+
+    if("ebsa" %in% input$non_climate_layers) {
+
+      ebsa <- here("Data", "Shiny_Data", "ebsa_natl.gpkg") %>%
+        vect()
+
+      gg <- gg +
+        new_scale_color() +
+        new_scale_fill() +
+        geom_sf(data = kba, aes(fill = "EBSA", color = "EBSA"), size = 1, alpha = 0.7) +
+        scale_fill_manual(name = "EBSA",
+                          values = "#517360") +
+        scale_color_manual(name = "EBSA",
+                           values = "#517360")
+
 
     }
 
