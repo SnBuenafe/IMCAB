@@ -1,6 +1,7 @@
 # Load packages
 
 library(shiny)
+library(bslib)
 library(ggplot2)
 library(dplyr)
 library(readr)
@@ -19,97 +20,113 @@ source(here("R_scripts", "02_Shiny_Wrangle", "00_Boundaries.R"))
 
 # UI ----------------------------------------------------------------------
 
-ui <- fluidPage(
-  titlePanel("Important Marine Climate Areas Workshop"),
+ui <- page_sidebar(
+  title = "Important Marine Climate Areas Workshop",
 
-  sidebarLayout(
-    sidebarPanel(
-      checkboxGroupInput("climate_smart_areas",
-                         "Select climate-smart areas:",
-                         choices = list("Climate refugia" = "climate_refugia",
-                                        "High risk areas" = "high_risk",
-                                        "Climate adaptation hotspots" = "adaptation_hotspots"),
-                         selected = c("climate_refugia")),
+  sidebar = sidebar(
+    "Inputs for plotting",
+    bg = "white",
+    accordion(
+      accordion_panel(
+        "Climate-smart areas",
+        checkboxGroupInput("climate_smart_areas",
+                           "Select climate-smart areas:",
+                           choices = list("Climate refugia" = "climate_refugia",
+                                          "High risk areas" = "high_risk",
+                                          "Climate adaptation hotspots" = "adaptation_hotspots"),
+                           selected = c("climate_refugia")),
 
-      radioButtons("thresholds",
-                   "Set thresholds for climate-smart areas using:",
-                   choices = list("Global extent" = "global",
-                                  "North Atlantic extent" = "natl"),
-                   selected = c("natl")),
+        radioButtons("thresholds",
+                     "Set thresholds for climate-smart areas using:",
+                     choices = list("Global extent" = "global",
+                                    "North Atlantic extent" = "natl"),
+                     selected = c("natl")),
 
-      radioButtons("scenario_climate_smart",
-                   "Select scenario for climate-smart areas:",
-                   choices = list("SSP1-2.6" = "ssp126",
-                                  "SSP2-4.5" = "ssp245",
-                                  "SSP3-7.0" = "ssp370",
-                                  "SSP5-8.5" = "ssp585")),
+        radioButtons("scenario_climate_smart",
+                     "Select scenario for climate-smart areas:",
+                     choices = list("SSP1-2.6" = "ssp126",
+                                    "SSP2-4.5" = "ssp245",
+                                    "SSP3-7.0" = "ssp370",
+                                    "SSP5-8.5" = "ssp585"))
+      ),
+      accordion_panel(
+        "Future biodiversity layers",
+        checkboxGroupInput("future_biodiversity_layers",
+                           "Select future biodiversity layers:",
+                           choices = list("Future habitats (2100)" = "future_habitats",
+                                          "Potential stepping-stones" = "stepping_stones")),
 
-      checkboxGroupInput("future_biodiversity_layers",
-                         "Select future biodiversity layers:",
-                         choices = list("Future habitats (2100)" = "future_habitats",
-                                        "Potential stepping-stones" = "stepping_stones")),
+        radioButtons("scenario_biodiversity",
+                     "Select scenario for future biodiversity layers:",
+                     choices = list("SSP1-2.6" = "ssp126",
+                                    "SSP2-4.5" = "ssp245",
+                                    "SSP3-7.0" = "ssp370",
+                                    "SSP5-8.5" = "ssp585"))
+      ),
+      accordion_panel(
+        "Projected climate data",
+        radioButtons("climate_layers",
+                     "Select projected climate data:",
+                     choices = list("Rate of warming (degrees C)" = "tos",
+                                    "Rate of ocean acidification (pH)" = "phos",
+                                    "Rate of ocean deoxygenation (o2)" = "o2os",
+                                    "Rate of change in primary productivity (NPP)" = "intpp",
+                                    "Sum of annual cumulative MHW intensity" = "MHW",
+                                    "Climate velocity (km/yr)" = "velocity",
+                                    "None" = "none")),
 
-      radioButtons("scenario_biodiversity",
-                   "Select scenario for future biodiversity layers:",
-                   choices = list("SSP1-2.6" = "ssp126",
-                                  "SSP2-4.5" = "ssp245",
-                                  "SSP3-7.0" = "ssp370",
-                                  "SSP5-8.5" = "ssp585")),
-
-      radioButtons("climate_layers",
-                   "Select projected climate data:",
-                   choices = list("Rate of warming (degrees C)" = "tos",
-                                  "Rate of ocean acidification (pH)" = "phos",
-                                  "Rate of ocean deoxygenation (o2)" = "o2os",
-                                  "Rate of change in primary productivity (NPP)" = "intpp",
-                                  "Sum of annual cumulative MHW intensity" = "MHW",
-                                  "Climate velocity (km/yr)" = "velocity",
-                                  "None" = "none")),
-
-      radioButtons("scenario_climate_layers",
-                   "Select scenario for climate layers:",
-                   choices = list("SSP1-2.6" = "ssp126",
-                                  "SSP2-4.5" = "ssp245",
-                                  "SSP3-7.0" = "ssp370",
-                                  "SSP5-8.5" = "ssp585")),
-
-      checkboxGroupInput("non_climate_layers",
-                         "Select non-climate data:",
-                         choices = list("Important Marine Mammal Areas (IMMA)" = "imma",
-                                        "Important Shark and Ray Areas (ISRA)" = "isra",
-                                        "Key Biodiversity Areas" = "kba",
-                                        "Ecologically or Biologically Significant Marine Areas" = "ebsa",
-                                        "Vulnerable Marine Ecoystems (VME)" = "vme",
-                                        "Particularly Sensitive Sea Areas (PSSA)" = "pssa",
-                                        "Areas of Particular Environmental Interest (APEI)" = "apei",
-                                        "World Heritage Sites" = "unesco",
-                                        "Marine Protected Areas and other area-based management tools" = "mpa",
-                                        "Large Marine Ecosystems (LME)" = "lme",
-                                        "Longhurst provinces" = "longhurst",
-                                        "Marine ecoregions of the world (MEOW)" = "meow")),
-
+        radioButtons("scenario_climate_layers",
+                     "Select scenario for climate layers:",
+                     choices = list("SSP1-2.6" = "ssp126",
+                                    "SSP2-4.5" = "ssp245",
+                                    "SSP3-7.0" = "ssp370",
+                                    "SSP5-8.5" = "ssp585"))
+      ),
+      accordion_panel(
+        "Non-climate layers",
+        checkboxGroupInput("important_areas",
+                           "Select 'Important Area' layers:",
+                           choices = list("Important Marine Mammal Areas (IMMA) (non-migratory)" = "imma_non-migratory",
+                                          "Important Marine Mammal Areas (IMMA) (migratory)" = "imma_migratory",
+                                          "Important Shark and Ray Areas (ISRA) (non-migratory)" = "isra_non-migratory",
+                                          "Important Shark and Ray Areas (ISRA) (migratory)" = "isra_migratory",
+                                          "Key Biodiversity Areas" = "kba",
+                                          "Ecologically or Biologically Significant Marine Areas" = "ebsa")),
+        checkboxGroupInput("use_areas",
+                           "Select areas defined by other sectoral bodies:",
+                           choices = list("Vulnerable Marine Ecoystems (VME)" = "vme",
+                           "Particularly Sensitive Sea Areas (PSSA)" = "pssa",
+                           "Areas of Particular Environmental Interest (APEI)" = "apei")),
+        checkboxGroupInput("abmt",
+                           "Select MPAs and other areas of conservation interest",
+                           choices = list("World Heritage Sites" = "unesco",
+                                          "Marine Protected Areas and other area-based management tools" = "mpa")),
+        checkboxGroupInput("provinces",
+                          "Select biogeographical provinces and regions:",
+                          choices = list("Large Marine Ecosystems (LME)" = "lme",
+                                         "Longhurst provinces" = "longhurst",
+                                         "Marine ecoregions of the world (MEOW)" = "meow"))
+      ),
       # Action button to update plots
       actionButton("update_plot", "Plot",
-                   class = "btn-primary")
-
-    ),
-
-    mainPanel(
-      h3("North Atlantic Map"),
-      plotOutput("natl_plot", height = "500px")#,
-
-      # br(),
-      # h4("Data Summary"),
-      # verbatimTextOutput("data_summary")
+                   class = "btn-primary",
+                   width = "100%")
     )
-  )
-)
+  ),
+  accordion(
+    open = "North Atlantic Plot",
+    accordion_panel(
+      "North Atlantic Plot",
+      plotOutput("natl_plot", width = "100%", height = "500px")
+    )
+))
 
 
 # Server ------------------------------------------------------------------
 
 server <- function(input, output, session) {
 
+  # loading files
   # reactive expression for climate layers
   load_climate <- eventReactive(input$update_plot, {
 
@@ -264,25 +281,41 @@ server <- function(input, output, session) {
 
     }
 
-    if("imma" %in% input$non_climate_layers) {
+    if("imma_migratory" %in% input$important_areas) {
 
-      imma <- here("Data", "Shiny_Data", "imma_natl.gpkg") %>%
+      imma <- here("Data", "Shiny_Data", "imma_migratory_natl.gpkg") %>%
         vect()
 
       gg <- gg +
         new_scale_color() +
         new_scale_fill() +
-        geom_sf(data = imma, aes(fill = "IMMA", color = "IMMA"), size = 1, alpha = 0.7) +
-        scale_fill_manual(name = "IMMA",
+        geom_sf(data = imma, aes(fill = "IMMA (migratory)", color = "IMMA (migratory)"), size = 1, alpha = 0.7) +
+        scale_fill_manual(name = "IMMA (migratory)",
                           values = "#a3c9d9") +
-        scale_color_manual(name = "IMMA",
-                          values = "#a3c9d9")
+        scale_color_manual(name = "IMMA (migratory)",
+                           values = "#a3c9d9")
 
     }
 
-    if("isra" %in% input$non_climate_layers) {
+    if("imma_non-migratory" %in% input$important_areas) {
 
-      isra <- here("Data", "Shiny_Data", "isra_natl.gpkg") %>%
+      imma <- here("Data", "Shiny_Data", "imma_non-migratory_natl.gpkg") %>%
+        vect()
+
+      gg <- gg +
+        new_scale_color() +
+        new_scale_fill() +
+        geom_sf(data = imma, aes(fill = "IMMA (non-migratory)", color = "IMMA (non-migratory)"), size = 1, alpha = 0.7) +
+        scale_fill_manual(name = "IMMA (non-migratory)",
+                          values = "#a3c9d9") +
+        scale_color_manual(name = "IMMA (non-migratory)",
+                           values = "#a3c9d9")
+
+    }
+
+    if("isra_migratory" %in% input$important_areas) {
+
+      isra <- here("Data", "Shiny_Data", "isra_migratory_natl.gpkg") %>%
         vect()
 
       gg <- gg +
@@ -290,14 +323,31 @@ server <- function(input, output, session) {
         new_scale_fill() +
         geom_sf(data = isra, aes(fill = "ISRA", color = "ISRA"),
                 size = 1, alpha = 0.7) +
-        scale_fill_manual(name = "ISRA",
+        scale_fill_manual(name = "ISRA (migratory)",
                           values = "#f2a03d") +
-        scale_color_manual(name = "ISRA",
-                          values = "#f2a03d")
+        scale_color_manual(name = "ISRA (migratory)",
+                           values = "#f2a03d")
 
     }
 
-    if("kba" %in% input$non_climate_layers) {
+    if("isra_non-migratory" %in% input$important_areas) {
+
+      isra <- here("Data", "Shiny_Data", "isra_non-migratory_natl.gpkg") %>%
+        vect()
+
+      gg <- gg +
+        new_scale_color() +
+        new_scale_fill() +
+        geom_sf(data = isra, aes(fill = "ISRA", color = "ISRA"),
+                size = 1, alpha = 0.7) +
+        scale_fill_manual(name = "ISRA (non-migratory)",
+                          values = "#f2a03d") +
+        scale_color_manual(name = "ISRA (non-migratory)",
+                           values = "#f2a03d")
+
+    }
+
+    if("kba" %in% input$important_areas) {
 
       kba <- here("Data", "Shiny_Data", "kba_natl.gpkg") %>%
         vect()
@@ -314,7 +364,7 @@ server <- function(input, output, session) {
 
     }
 
-    if("ebsa" %in% input$non_climate_layers) {
+    if("ebsa" %in% input$important_areas) {
 
       ebsa <- here("Data", "Shiny_Data", "ebsa_natl.gpkg") %>%
         vect()
@@ -338,20 +388,8 @@ server <- function(input, output, session) {
       theme(legend.title = element_blank())
   }) %>%
     bindEvent(input$update_plot)
-  #
-  # # Simple data summary
-  # output$data_summary <- renderPrint({
-  #   data <- filtered_data()
-  #
-  #   if (nrow(data) == 0) {
-  #     return("No data available for selected filters")
-  #   }
-  #
-  #   cat("Data Points:", nrow(data), "\n")
-  #   cat("Models:", length(unique(data$model)), "\n")
-  #   cat("Year Range:", min(data$year), "-", max(data$year), "\n")
-  #   cat("Temperature Range:", round(min(data$mean_tos), 2), "°C to", round(max(data$mean_tos), 2), "°C\n")
-  # })
+
 }
 
+# Create Shiny app ----
 shinyApp(ui = ui, server = server)

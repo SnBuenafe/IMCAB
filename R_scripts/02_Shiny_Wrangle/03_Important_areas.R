@@ -32,20 +32,45 @@ land <- ne_countries(scale = "large", type = "countries")
 imma <- here(IMPTDIR, "imma", "iucn-imma.gpkg") %>% # Load IMMAs
   vect() %>%
   crop(., natl) %>%
-  makeValid() %>% # fix wrong geometries
+  makeValid() # fix wrong geometries
+
+# Migratory IMMAs
+imma_mig <- imma %>%
+  filter(str_detect(Criteria, pattern = "C3")) %>%
   aggregate(dissolve = TRUE) # dissolve everything without the borders
 
-writeVector(imma, here(OUTDIR, "imma_natl.gpkg"), overwrite = TRUE) # save file
+writeVector(imma_mig, here(OUTDIR, "imma_migratory_natl.gpkg"), overwrite = TRUE) # save file
+
+# Non-migratory IMMAs
+imma_non_mig <- imma %>%
+  filter(!str_detect(Criteria, pattern = "C3")) %>%
+  aggregate(dissolve = TRUE) # dissolve everything without the borders
+
+writeVector(imma_non_mig, here(OUTDIR, "imma_non-migratory_natl.gpkg"), overwrite = TRUE) # save file
 
 # Important Shark and Ray Areas -------------------------------------------
 
 isra <- here(IMPTDIR, "isra", "isra_all.shp") %>% # load ISRAs
   vect() %>%
   crop(., natl) %>%
-  makeValid() %>% # fix wrong geometries
+  makeValid() # fix wrong geometries
+
+# Migratory ISRAs
+isra_mig <- isra %>%
+  filter(str_detect(QuerySubcr, pattern = "C4")) %>%
   aggregate(dissolve = TRUE) # dissolve everything without the borders
 
-writeVector(isra, here(OUTDIR, "isra_natl.gpkg"), overwrite = TRUE) # save file
+writeVector(isra_mig, here(OUTDIR, "isra_migratory_natl.gpkg"), overwrite = TRUE) # save file
+
+# Non-migratory ISRAs
+isra_non_mig <- isra %>%
+  filter(!str_detect(QuerySubcr, pattern = "C4")) %>%
+  aggregate(dissolve = TRUE) # dissolve everything without the borders
+
+ggplot() +
+  geom_sf(data = isra_non_mig, aes(fill = QuerySubcr))
+
+writeVector(isra_non_mig, here(OUTDIR, "isra_non_migratory_natl.gpkg"), overwrite = TRUE) # save file
 
 
 # Ecologically or Biologically Significant Marine Areas -------------------------
