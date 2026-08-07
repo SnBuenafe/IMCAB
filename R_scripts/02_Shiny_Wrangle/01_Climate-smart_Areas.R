@@ -35,7 +35,7 @@ pmake_global <- function(x) {
 
 }
 
-# running loop across scenario
+# running loop across scenarios
 refugia_global <- map(SCENARIO_LIST, pmake_global) %>%
   reduce(c) %>%
   mutate(across(everything(), ~ifelse(.x == 0, yes = NA, no = .x))) %>%
@@ -54,7 +54,7 @@ pmake_natl <- function(x) {
 
 }
 
-# running loop across scenario
+# running loop across scenarios
 refugia_natl <- map(SCENARIO_LIST, pmake_natl) %>%
   reduce(c) %>%
   mutate(across(everything(), ~ifelse(.x == 0, yes = NA, no = .x))) %>%
@@ -80,7 +80,7 @@ pmake_global <- function(x) {
 
 }
 
-# running loop across scenario
+# running loop across scenarios
 risk_global <- map(SCENARIO_LIST, pmake_global) %>%
   reduce(c) %>%
   mutate(across(everything(), ~ifelse(.x == 0, yes = NA, no = .x))) %>%
@@ -99,7 +99,7 @@ pmake_natl <- function(x) {
 
 }
 
-# running loop across scenario
+# running loop across scenarios
 risk_natl <- map(SCENARIO_LIST, pmake_natl) %>%
   reduce(c) %>%
   mutate(across(everything(), ~ifelse(.x == 0, yes = NA, no = .x))) %>%
@@ -112,3 +112,48 @@ risk <- c(risk_global, risk_natl)
 
 writeRaster(risk, filename = here(OUTDIR, "high_risk.tif"), overwrite = TRUE) # save
 
+
+# Adaptation hotspots: GLOBAL THRESHOLDS ----------------------------------
+
+pmake_global <- function(x) {
+
+  g <- rast(here(INDIR, paste0("climate_adaptation_hotspots_global_", x, ".tif"))) %>%
+    subset("climate_layer") %>%
+    crop(., natl, mask = TRUE)
+
+  names(g) <- paste0("global_", x)
+
+  return(g)
+
+}
+
+# running loop across scenarioss
+adaptation_global <- map(SCENARIO_LIST, pmake_global) %>%
+  reduce(c) %>%
+  mutate(across(everything(), ~ifelse(.x == 0, yes = NA, no = .x))) %>%
+  mutate(across(everything(), ~as.factor(.x)))
+
+# Adaptation hotspots: N.ATL THRESHOLDS ---------------------------------------
+
+pmake_natl <- function(x) {
+
+  n <- rast(here(INDIR, paste0("climate_adaptation_hotspots_natl_", x, ".tif"))) %>%
+    subset("climate_layer")
+
+  names(n) <- paste0("natl_", x)
+
+  return(n)
+
+}
+
+# running loop across scenarios
+adaptation_natl <- map(SCENARIO_LIST, pmake_natl) %>%
+  reduce(c) %>%
+  mutate(across(everything(), ~ifelse(.x == 0, yes = NA, no = .x))) %>%
+  mutate(across(everything(), ~as.factor(.x)))
+
+# Combine adaptation hotspots layers -------------------------------------------------
+
+adaptation <- c(adaptation_global, adaptation_natl)
+
+writeRaster(adaptation, filename = here(OUTDIR, "adaptation_hotspots.tif"), overwrite = TRUE) # save

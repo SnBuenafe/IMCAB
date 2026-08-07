@@ -73,7 +73,8 @@ ui <- page_sidebar(
                                     "Rate of change in primary productivity (NPP)" = "intpp",
                                     "Sum of annual cumulative MHW intensity" = "MHW",
                                     "Climate velocity (km/yr)" = "velocity",
-                                    "None" = "none")),
+                                    "None" = "none"),
+                     selected = c("none")),
 
         radioButtons("scenario_climate_layers",
                      "Select scenario for climate layers:",
@@ -150,7 +151,7 @@ server <- function(input, output, session) {
 
     if("climate_refugia" %in% input$climate_smart_areas) {
 
-      # load climate refugia shapefile
+      # load climate refugia raster
       refugia <- here("Data", "Shiny_Data", "climate_refugia.tif") %>%
         rast()
 
@@ -164,7 +165,7 @@ server <- function(input, output, session) {
 
     if("high_risk" %in% input$climate_smart_areas) {
 
-      # load climate risk areas shapefile
+      # load climate risk areas raster
       risk <- here("Data", "Shiny_Data", "high_risk.tif") %>%
         rast()
 
@@ -176,7 +177,19 @@ server <- function(input, output, session) {
 
     }
 
-    # TODO: if(input$climate_smart_areas == "adaptation_hotspots")
+    if("adaptation_hotspots" %in% input$climate_smart_areas) {
+
+      # load adaptation hotspots raster
+      adaptation <- here("Data", "Shiny_Data", "adaptation_hotspots.tif") %>%
+        rast()
+
+      # subset depending on inputs
+      subs_hotspots <- adaptation %>%
+        subset(paste0(input$thresholds, "_", input$scenario_climate_smart))
+
+      names(subs_hotspots) <- "adaptation_hotspots"
+
+    }
 
     # combine all layers into one output
     out <- c(names(subs_refugia), names(subs_risk), names(subs_hotspots))
@@ -281,6 +294,23 @@ server <- function(input, output, session) {
 
     }
 
+    if("adaptation_hotspots" %in% input$climate_smart_areas) {
+
+      adaptation <- climate_smart_areas %>%
+        subset("adaptation_hotspots") %>%
+        mutate(adaptation_hotspots = ifelse(adaptation_hotspots == 1, yes = "Adaptation Hotspots", no = NA)) %>%
+        as.polygons(aggregate = TRUE, na.rm = TRUE)
+
+      gg <- gg +
+        new_scale_fill() +
+        new_scale_color() +
+        geom_sf(data = adaptation, aes(fill = adaptation_hotspots, color = adaptation_hotspots), na.rm = TRUE, alpha = 0.7) +
+        scale_fill_manual(name = "Adaptation Hotspots",
+                          values = c("Adaptation Hotspots" = "#405952"),
+                          aesthetics = c("fill", "color"),
+                          na.value = NA)
+    }
+
     if("imma_migratory" %in% input$important_areas) {
 
       imma <- here("Data", "Shiny_Data", "imma_migratory_natl.gpkg") %>%
@@ -291,9 +321,9 @@ server <- function(input, output, session) {
         new_scale_fill() +
         geom_sf(data = imma, aes(fill = "IMMA (migratory)", color = "IMMA (migratory)"), size = 1, alpha = 0.7) +
         scale_fill_manual(name = "IMMA (migratory)",
-                          values = "#a3c9d9") +
+                          values = "#88A8B5") +
         scale_color_manual(name = "IMMA (migratory)",
-                           values = "#a3c9d9")
+                           values = "#88A8B5")
 
     }
 
@@ -324,9 +354,9 @@ server <- function(input, output, session) {
         geom_sf(data = isra, aes(fill = "ISRA", color = "ISRA"),
                 size = 1, alpha = 0.7) +
         scale_fill_manual(name = "ISRA (migratory)",
-                          values = "#f2a03d") +
+                          values = "#E39639") +
         scale_color_manual(name = "ISRA (migratory)",
-                           values = "#f2a03d")
+                           values = "#E39639")
 
     }
 
