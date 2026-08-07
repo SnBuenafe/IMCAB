@@ -51,10 +51,15 @@ ui <- page_sidebar(
       ),
       accordion_panel(
         "Future biodiversity layers",
-        checkboxGroupInput("future_biodiversity_layers",
-                           "Select future biodiversity layers:",
-                           choices = list("Future habitats (2100)" = "future_habitats",
-                                          "Potential stepping-stones" = "stepping_stones")),
+        radioButtons("future_biodiversity_layers",
+                     "Select biodiversity layers:",
+                     choices = list("Potential stepping-stones" = "stepping_stones",
+                                    "Near-future species richness (2015-2040)" = "near-future_richness",
+                                    "Mid-century species richness (2041-2070)" = "mid-future_richness",
+                                    "End-of-the-century species richness (2071-2100)" = "far-future_richness",
+                                    "Current species richness (from AquaX)" = "current_richness",
+                                    "None" = "none"),
+                     selected = c("none")),
 
         radioButtons("scenario_biodiversity",
                      "Select scenario for future biodiversity layers:",
@@ -219,7 +224,7 @@ server <- function(input, output, session) {
       climate_layers <- load_climate() # load climate layers
     }
 
-    if(input$boundaries == "eez") {
+    if("eez" %in% input$boundaries) {
 
       # load eez
       eez <- here("Data", "Raw", "World_EEZ_v12_20231025", "eez_boundaries_v12.shp") %>%
@@ -272,6 +277,33 @@ server <- function(input, output, session) {
 
 
     }
+
+    if("none" != input$future_biodiversity_layers) {
+
+      pal <- colorRampPalette(brewer.pal(9, "YlGnBu"))
+      pal <- pal(10)
+
+      if("current_richness" == input$future_biodiversity_layers) {
+        species_richness <- here("Data", "Future_biodiversity_layers", paste0(input$future_biodiversity_layers, "_natl.tif")) %>%
+          rast()
+        names(species_richness) <- "species_richness"
+      } else {
+        # Load layers
+        species_richness <- here("Data", "Future_biodiversity_layers", paste0("future_", input$future_biodiversity_layers, "_natl_", input$scenario_biodiversity, ".tif")) %>%
+          rast()
+        names(species_richness) <- "species_richness"
+      }
+
+      gg <- gg +
+        new_scale_fill() +
+        new_scale_color() +
+        geom_spatraster(data = species_richness, aes(fill = species_richness), alpha = 0.9) +
+        scale_fill_continuous(palette = rev(pal),
+                              na.value = NA,
+                              aesthetics = c("fill", "color"))
+
+    }
+
 
     if("climate_refugia" %in% input$climate_smart_areas) {
 
