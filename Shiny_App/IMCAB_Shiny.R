@@ -16,7 +16,7 @@ library(RColorBrewer)
 # Load data R scripts -----------------------------------------------------
 
 # loading boundaries
-source(here("R_scripts", "02_Shiny_Wrangle", "00_Boundaries.R"))
+source(here("R_scripts", "03_Shiny_Wrangle", "00_Boundaries.R"))
 
 # UI ----------------------------------------------------------------------
 
@@ -106,7 +106,10 @@ ui <- page_sidebar(
                           "Select biogeographical provinces and regions:",
                           choices = list("Large Marine Ecosystems (LME)" = "lme",
                                          "Longhurst provinces" = "longhurst",
-                                         "Marine ecoregions of the world (MEOW)" = "meow"))
+                                         "Marine ecoregions of the world (MEOW)" = "meow")),
+        checkboxGroupInput("boundaries",
+                           "Adding jurisdictional boundaries:",
+                           choices = list("Exclusive Economic Zones (EEZ)" = "eez"))
       ),
       # Action button to update plots
       actionButton("update_plot", "Plot",
@@ -214,6 +217,17 @@ server <- function(input, output, session) {
 
     if(!is.null(input$climate_layers)) {
       climate_layers <- load_climate() # load climate layers
+    }
+
+    if(input$boundaries == "eez") {
+
+      # load eez
+      eez <- here("Data", "Raw", "World_EEZ_v12_20231025", "eez_boundaries_v12.shp") %>%
+        vect()
+
+      gg <- gg +
+        geom_sf(data = eez, color = "grey30", fill = "NA", size = 0.7)
+
     }
 
     if("none" != input$climate_layers) {
