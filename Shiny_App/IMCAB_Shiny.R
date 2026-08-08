@@ -448,7 +448,7 @@ server <- function(input, output, session) {
       gg <- gg +
         new_scale_color() +
         new_scale_fill() +
-        geom_sf(data = kba, aes(fill = "EBSA", color = "EBSA"), size = 1, alpha = 0.7) +
+        geom_sf(data = ebsa, aes(fill = "EBSA", color = "EBSA"), size = 1, alpha = 0.7) +
         scale_fill_manual(name = "EBSA",
                           values = "#517360") +
         scale_color_manual(name = "EBSA",
