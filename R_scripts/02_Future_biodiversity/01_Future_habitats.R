@@ -28,6 +28,7 @@ natl <- here("Data", "natl_raster.tif") %>%
   rast()
 
 # Load meta data from AquaX
+# TODO: Figure out which species are in the N. Atlantic
 
 
 # Crop current ------------------------------------------------------------
