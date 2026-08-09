@@ -101,17 +101,17 @@ ui <- page_sidebar(
         checkboxGroupInput("use_areas",
                            "Select areas defined by other sectoral bodies:",
                            choices = list("Vulnerable Marine Ecoystems (VME)" = "vme",
-                           "Particularly Sensitive Sea Areas (PSSA)" = "pssa",
-                           "Areas of Particular Environmental Interest (APEI)" = "apei")),
+                                          "Particularly Sensitive Sea Areas (PSSA)" = "pssa",
+                                          "Areas of Particular Environmental Interest (APEI)" = "apei")),
         checkboxGroupInput("abmt",
                            "Select MPAs and other areas of conservation interest",
                            choices = list("World Heritage Sites" = "unesco",
                                           "Marine Protected Areas and other area-based management tools" = "mpa")),
         checkboxGroupInput("provinces",
-                          "Select biogeographical provinces and regions:",
-                          choices = list("Large Marine Ecosystems (LME)" = "lme",
-                                         "Longhurst provinces" = "longhurst",
-                                         "Marine ecoregions of the world (MEOW)" = "meow")),
+                           "Select biogeographical provinces and regions:",
+                           choices = list("Large Marine Ecosystems (LME)" = "lme",
+                                          "Longhurst provinces" = "longhurst",
+                                          "Marine ecoregions of the world (MEOW)" = "meow")),
         checkboxGroupInput("boundaries",
                            "Adding jurisdictional boundaries:",
                            choices = list("Exclusive Economic Zones (EEZ)" = "eez"))
@@ -128,115 +128,105 @@ ui <- page_sidebar(
       "North Atlantic Plot",
       plotOutput("natl_plot", width = "100%", height = "500px")
     )
-))
+  ))
 
 
 # Server ------------------------------------------------------------------
 
 server <- function(input, output, session) {
 
-  # loading files
-  # reactive expression for climate layers
-  load_climate <- eventReactive(input$update_plot, {
-
-    if(input$climate_layers != "none") {
-
-      # can only choose one climate layer
-      climate_layers <- here("Data", "Shiny_Data", "climate_layers.tif") %>%
-        rast()
-
-    }
-
-  }, ignoreNULL = FALSE)
-
-  # reactive expression for climate-smart areas
-  load_cs_areas <- eventReactive(input$update_plot, {
-
-    # Default values
-    subs_refugia <- NULL
-    subs_risk <- NULL
-    subs_hotspots <- NULL
-
-    if("climate_refugia" %in% input$climate_smart_areas) {
-
-      # load climate refugia raster
-      refugia <- here("Data", "Shiny_Data", "climate_refugia.tif") %>%
-        rast()
-
-      # subset depending on inputs
-      subs_refugia <- refugia %>%
-        subset(paste0(input$thresholds, "_", input$scenario_climate_smart))
-
-      names(subs_refugia) <- "climate_refugia"
-
-    }
-
-    if("high_risk" %in% input$climate_smart_areas) {
-
-      # load climate risk areas raster
-      risk <- here("Data", "Shiny_Data", "high_risk.tif") %>%
-        rast()
-
-      # subset depending on inputs
-      subs_risk <- risk %>%
-        subset(paste0(input$thresholds, "_", input$scenario_climate_smart))
-
-      names(subs_risk) <- "high_risk"
-
-    }
-
-    if("adaptation_hotspots" %in% input$climate_smart_areas) {
-
-      # load adaptation hotspots raster
-      adaptation <- here("Data", "Shiny_Data", "adaptation_hotspots.tif") %>%
-        rast()
-
-      # subset depending on inputs
-      subs_hotspots <- adaptation %>%
-        subset(paste0(input$thresholds, "_", input$scenario_climate_smart))
-
-      names(subs_hotspots) <- "adaptation_hotspots"
-
-    }
-
-    # combine all layers into one output
-    out <- c(names(subs_refugia), names(subs_risk), names(subs_hotspots))
-
-    cs <- list(subs_refugia, subs_risk, subs_hotspots) %>%
-      discard(is.null) %>%
-      reduce(c)
-
-    names(cs) <- out # make sure to retain names
-
-    return(cs)
-
-  }, ignoreNULL = FALSE)
-
   output$natl_plot <- renderPlot({
 
     gg <- ggplot() # Make default plot
 
+    # load climate-smart areas
     if(!is.null(input$climate_smart_areas)) {
-      climate_smart_areas <- load_cs_areas() # load climate-smart areas
+
+      # Default values
+      subs_refugia <- NULL
+      subs_risk <- NULL
+      subs_hotspots <- NULL
+
+      if("climate_refugia" %in% input$climate_smart_areas) {
+
+        # load climate refugia raster
+        refugia <- here("Data", "Shiny_Data", "climate_refugia.tif") %>%
+          rast()
+
+        # subset depending on inputs
+        subs_refugia <- refugia %>%
+          subset(paste0(input$thresholds, "_", input$scenario_climate_smart))
+
+        names(subs_refugia) <- "climate_refugia"
+
+      }
+
+      if("high_risk" %in% input$climate_smart_areas) {
+
+        # load climate risk areas raster
+        risk <- here("Data", "Shiny_Data", "high_risk.tif") %>%
+          rast()
+
+        # subset depending on inputs
+        subs_risk <- risk %>%
+          subset(paste0(input$thresholds, "_", input$scenario_climate_smart))
+
+        names(subs_risk) <- "high_risk"
+
+      }
+
+      if("adaptation_hotspots" %in% input$climate_smart_areas) {
+
+        # load adaptation hotspots raster
+        adaptation <- here("Data", "Shiny_Data", "adaptation_hotspots.tif") %>%
+          rast()
+
+        # subset depending on inputs
+        subs_hotspots <- adaptation %>%
+          subset(paste0(input$thresholds, "_", input$scenario_climate_smart))
+
+        names(subs_hotspots) <- "adaptation_hotspots"
+
+      }
+
+      # combine all layers into one output
+      out <- c(names(subs_refugia), names(subs_risk), names(subs_hotspots))
+
+      climate_smart_areas <- list(subs_refugia, subs_risk, subs_hotspots) %>%
+        discard(is.null) %>%
+        reduce(c)
+
+      names(climate_smart_areas) <- out # make sure to retain names
+
     }
 
+    # Load climate layers
     if(!is.null(input$climate_layers)) {
-      climate_layers <- load_climate() # load climate layers
+
+      if(input$climate_layers != "none") {
+        # can only choose one climate layer
+        climate_layers <- here("Data", "Shiny_Data", "climate_layers.tif") %>%
+          rast()
+      }
+
+
     }
+
+
+# BOUNDARIES --------------------------------------------------------------
 
     if("eez" %in% input$boundaries) {
-
       # load eez
       eez <- here("Data", "Raw", "World_EEZ_v12_20231025", "eez_boundaries_v12.shp") %>%
         vect()
-
       gg <- gg +
         geom_sf(data = eez, color = "grey30", fill = "NA", size = 0.7)
-
     }
 
-    if("none" != input$climate_layers) {
 
+# CLIMATE LAYERS ----------------------------------------------------------
+
+    if("none" != input$climate_layers) {
       climate_data <- climate_layers %>%
         subset(paste0(input$climate_layers, "_", input$scenario_climate_layers))
 
@@ -278,32 +268,99 @@ server <- function(input, output, session) {
 
     }
 
+
+# FUTURE BIODIVERSITY LAYERS ----------------------------------------------
+
     if("none" != input$future_biodiversity_layers) {
 
-      pal <- colorRampPalette(brewer.pal(9, "YlGnBu"))
-      pal <- pal(10)
+      if("stepping_stones" != input$future_biodiversity_layers) {
 
-      if("current_richness" == input$future_biodiversity_layers) {
-        species_richness <- here("Data", "Future_biodiversity_layers", paste0(input$future_biodiversity_layers, "_natl.tif")) %>%
-          rast()
-        names(species_richness) <- "species_richness"
+        pal <- colorRampPalette(brewer.pal(9, "YlGnBu"))
+        pal <- pal(10)
+
+        if("current_richness" == input$future_biodiversity_layers) {
+          species_richness <- here("Data", "Future_biodiversity_layers", paste0(input$future_biodiversity_layers, "_natl.tif")) %>%
+            rast()
+          names(species_richness) <- "species_richness"
+        } else {
+          # Load layers
+          species_richness <- here("Data", "Future_biodiversity_layers", paste0("future_", input$future_biodiversity_layers, "_natl_", input$scenario_biodiversity, ".tif")) %>%
+            rast()
+          names(species_richness) <- "species_richness"
+        }
+
+        # mutate species richness into categories
+        species_richness <- species_richness %>%
+          mutate(species_richness = case_when(
+            species_richness == 0 ~ "0",
+            species_richness > 0 & species_richness <= 50 ~ "0-50",
+            species_richness > 50 & species_richness <= 100 ~ "50-100",
+            species_richness > 100 & species_richness <= 200 ~ "100-200",
+            species_richness > 200 & species_richness <= 300 ~ "200-300",
+            species_richness > 300 & species_richness <= 400 ~ "300-400",
+            species_richness > 400 & species_richness <= 500 ~ "400-500",
+            species_richness > 500 & species_richness <= 600 ~ "500-600",
+            species_richness > 600 & species_richness <= 700 ~ "600-700",
+            species_richness > 700 ~ "> 700",
+            NA ~ NA
+          )) %>%
+          mutate(species_richness = factor(species_richness, levels = c("0", "0-50", "50-100",
+                                                                        "100-200", "200-300",
+                                                                        "300-400", "400-500",
+                                                                        "500-600", "600-700",
+                                                                        "> 700")))
+
+        gg <- gg +
+          new_scale_fill() +
+          new_scale_color() +
+          geom_spatraster(data = species_richness, aes(fill = species_richness), alpha = 0.9) +
+          scale_fill_discrete(
+            palette = rev(pal),
+            na.value = NA,
+            aesthetics = c("fill", "color"),
+            na.translate = FALSE,
+            drop = FALSE
+          )
+
       } else {
-        # Load layers
-        species_richness <- here("Data", "Future_biodiversity_layers", paste0("future_", input$future_biodiversity_layers, "_natl_", input$scenario_biodiversity, ".tif")) %>%
-          rast()
-        names(species_richness) <- "species_richness"
-      }
 
-      gg <- gg +
-        new_scale_fill() +
-        new_scale_color() +
-        geom_spatraster(data = species_richness, aes(fill = species_richness), alpha = 0.9) +
-        scale_fill_continuous(palette = rev(pal),
-                              na.value = NA,
-                              aesthetics = c("fill", "color"))
+        pal <- colorRampPalette(brewer.pal(9, "YlGnBu"))
+        pal <- pal(11)
+
+        stepping_stones <- here("Data", "Future_biodiversity_layers", paste0(input$future_biodiversity_layers, "_richness_natl_", input$scenario_biodiversity, ".tif")) %>%
+          rast() %>%
+          mutate(class = case_when(sum > 0 & sum < 10 ~ "0-10",
+                                   sum >= 10 & sum < 20 ~ "10-20",
+                                   sum >= 20 & sum < 30 ~ "20-30",
+                                   sum >= 30 & sum < 40 ~ "30-40",
+                                   sum >= 40 & sum < 50 ~ "40-50",
+                                   sum >= 50 & sum < 60 ~ "50-60",
+                                   sum >= 60 & sum < 70 ~ "60-70",
+                                   sum >= 70 & sum < 80 ~ "70-80",
+                                   sum >= 80 & sum < 90 ~ "80-90",
+                                   sum >= 90 & sum < 100 ~ "90-100",
+                                   sum >= 100 ~ "> 100",
+                                   TRUE ~ NA)) %>%
+          mutate(class = factor(class, levels = c("0-10", "10-20", "20-30", "30-40", "40-50",
+                                                  "50-60", "60-70", "70-80", "80-90", "90-100", "> 100")))
+
+        gg <- gg +
+          new_scale_fill() +
+          new_scale_color() +
+          geom_spatraster(data = stepping_stones, aes(fill = class), alpha = 0.9) +
+          scale_fill_discrete(
+            palette = rev(pal),
+            na.value = NA,
+            aesthetics = c("fill", "color"),
+            na.translate = FALSE,
+            drop = FALSE
+          )
+
+      }
 
     }
 
+# CLIMATE-SMART AREAS -----------------------------------------------------
 
     if("climate_refugia" %in% input$climate_smart_areas) {
 
@@ -356,6 +413,9 @@ server <- function(input, output, session) {
                           aesthetics = c("fill", "color"),
                           na.value = NA)
     }
+
+
+# IMPORTANT AREAS ---------------------------------------------------------
 
     if("imma_migratory" %in% input$important_areas) {
 
