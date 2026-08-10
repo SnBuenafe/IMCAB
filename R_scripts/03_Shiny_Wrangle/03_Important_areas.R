@@ -70,7 +70,7 @@ isra_non_mig <- isra %>%
 ggplot() +
   geom_sf(data = isra_non_mig, aes(fill = QuerySubcr))
 
-writeVector(isra_non_mig, here(OUTDIR, "isra_non_migratory_natl.gpkg"), overwrite = TRUE) # save file
+writeVector(isra_non_mig, here(OUTDIR, "isra_non-migratory_natl.gpkg"), overwrite = TRUE) # save file
 
 
 # Ecologically or Biologically Significant Marine Areas -------------------------

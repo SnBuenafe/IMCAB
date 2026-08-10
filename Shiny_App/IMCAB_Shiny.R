@@ -28,6 +28,7 @@ ui <- page_sidebar(
     bg = "white",
     accordion(
       accordion_panel(
+        width = "100px",
         "Climate-smart areas",
         checkboxGroupInput("climate_smart_areas",
                            "Select climate-smart areas:",
@@ -105,13 +106,15 @@ ui <- page_sidebar(
                                           "Areas of Particular Environmental Interest (APEI)" = "apei")),
         checkboxGroupInput("abmt",
                            "Select MPAs and other areas of conservation interest",
-                           choices = list("World Heritage Sites" = "unesco",
+                           choices = list("World Heritage Sites" = "world_marine_heritage_sites",
                                           "Marine Protected Areas and other area-based management tools" = "mpa")),
-        checkboxGroupInput("provinces",
-                           "Select biogeographical provinces and regions:",
-                           choices = list("Large Marine Ecosystems (LME)" = "lme",
-                                          "Longhurst provinces" = "longhurst",
-                                          "Marine ecoregions of the world (MEOW)" = "meow")),
+        radioButtons("provinces",
+                     "Select biogeographical provinces and regions:",
+                     choices = list("Large Marine Ecosystems (LME)" = "lme",
+                                    "Longhurst provinces" = "longhurst",
+                                    "Marine ecoregions of the world (MEOW)" = "meow",
+                                    "None" = "none"),
+                     selected = c("none")),
         checkboxGroupInput("boundaries",
                            "Adding jurisdictional boundaries:",
                            choices = list("Exclusive Economic Zones (EEZ)" = "eez"))
@@ -126,7 +129,7 @@ ui <- page_sidebar(
     open = "North Atlantic Plot",
     accordion_panel(
       "North Atlantic Plot",
-      plotOutput("natl_plot", width = "100%", height = "500px")
+      plotOutput("natl_plot", width = "100%", height = "700px")
     )
   ))
 
@@ -224,6 +227,33 @@ server <- function(input, output, session) {
     }
 
 
+# PROVINCES ---------------------------------------------------------------
+
+    if("none" != input$provinces) {
+      # load province
+      province <- here("Data", "Shiny_Data", paste0(input$provinces, ".gpkg")) %>%
+        vect()
+
+      # if("meow" == input$provinces) {
+      #   gg <- gg +
+      #     new_scale_fill() +
+      #     new_scale_color() +
+      #     geom_sf(data = province, aes(fill = CATEGORY), color = NA, size = 0.5, show.legend = FALSE) +
+      #     scale_fill_viridis_d(name = "Bioregion",
+      #                          option = "A")
+      # } else {
+        gg <- gg +
+          new_scale_fill() +
+          new_scale_color() +
+          geom_sf(data = province, aes(fill = as.factor(CATEGORY)), color = NA, alpha = 0.3, size = 0.5) +
+          scale_fill_viridis_d(name = "Bioregion",
+                               option = "A",
+                               guide = guide_legend(order = 1))
+      # }
+
+    }
+
+
 # CLIMATE LAYERS ----------------------------------------------------------
 
     if("none" != input$climate_layers) {
@@ -262,10 +292,46 @@ server <- function(input, output, session) {
       }
 
       gg <- gg +
-        scale_fill_continuous(palette = pal,
-                              na.value = "transparent")
+        scale_fill_continuous(name = "Climate layer",
+                              palette = pal,
+                              na.value = "transparent",
+                              guide = guide_legend(order = 1),
+                              aesthetics = c("fill"))
 
 
+    }
+
+
+# ABMT --------------------------------------------------------------------
+
+    if("mpa" %in% input$abmt) {
+      # load MPAs
+      mpa <- here("Data", "Shiny_Data", "mpas.gpkg") %>%
+        vect() %>%
+        as.polygons()
+      gg <- gg +
+        new_scale_fill() +
+        new_scale_color() +
+        geom_sf(data = mpa, aes(color = "MPAs", fill = "MPAs"), size = 1, alpha = 0.9) +
+        scale_color_manual(name = "",
+                           values = "#434a59",
+                           guide = guide_legend(order = 2),
+                           aesthetics = c("fill", "color"),
+                           na.value = NA)
+    } else if("world_marine_heritage_sites" %in% input$abmt) {
+      # load unesco world heritage sites
+      wh <- here("Data", "Shiny_Data", "world_marine_heritage_sites.gpkg") %>%
+        vect() %>%
+        as.polygons()
+      gg <- gg +
+        new_scale_fill() +
+        new_scale_color() +
+        geom_sf(data = wh, size = 1, aes(color = "World Marine Heritage Sites", fill = "World Marine Heritage Sites"), alpha = 0.9) +
+        scale_color_manual(name = "",
+                           values = "#536d73",
+                           guide = guide_legend(order = 2),
+                           aesthetics = c("fill", "color"),
+                           na.value = NA)
     }
 
 
@@ -315,7 +381,9 @@ server <- function(input, output, session) {
           new_scale_color() +
           geom_spatraster(data = species_richness, aes(fill = species_richness), alpha = 0.9) +
           scale_fill_discrete(
+            name = "Species richness",
             palette = rev(pal),
+            guide = guide_legend(order = 3),
             na.value = NA,
             aesthetics = c("fill", "color"),
             na.translate = FALSE,
@@ -349,7 +417,9 @@ server <- function(input, output, session) {
           new_scale_color() +
           geom_spatraster(data = stepping_stones, aes(fill = class), alpha = 0.9) +
           scale_fill_discrete(
+            name = "",
             palette = rev(pal),
+            guide = guide_legend(order = 4),
             na.value = NA,
             aesthetics = c("fill", "color"),
             na.translate = FALSE,
@@ -373,9 +443,10 @@ server <- function(input, output, session) {
         new_scale_fill() +
         new_scale_color() +
         geom_sf(data = refugia, aes(fill = climate_refugia, color = climate_refugia), na.rm = TRUE, alpha = 0.7) +
-        scale_fill_manual(name = "Climate Refugia",
+        scale_fill_manual(name = "",
                           values = c("Climate Refugia" = "#405f73"),
                           aesthetics = c("fill", "color"),
+                          guide = guide_legend(order = 5),
                           na.value = NA)
     }
 
@@ -390,9 +461,10 @@ server <- function(input, output, session) {
         new_scale_fill() +
         new_scale_color() +
         geom_sf(data = risk, aes(fill = high_risk, color = high_risk), na.rm = TRUE, alpha = 0.7) +
-        scale_fill_manual(name = "High Climate Risk Areas",
+        scale_fill_manual(name = "",
                           values = c("High Climate Risk Areas" = "#f06060"),
                           aesthetics = c("fill", "color"),
+                          guide = guide_legend(order = 5),
                           na.value = NA)
 
     }
@@ -411,6 +483,7 @@ server <- function(input, output, session) {
         scale_fill_manual(name = "Adaptation Hotspots",
                           values = c("Adaptation Hotspots" = "#405952"),
                           aesthetics = c("fill", "color"),
+                          guide = guide_legend(order = 5),
                           na.value = NA)
     }
 
@@ -426,10 +499,10 @@ server <- function(input, output, session) {
         new_scale_color() +
         new_scale_fill() +
         geom_sf(data = imma, aes(fill = "IMMA (migratory)", color = "IMMA (migratory)"), size = 1, alpha = 0.7) +
-        scale_fill_manual(name = "IMMA (migratory)",
-                          values = "#88A8B5") +
-        scale_color_manual(name = "IMMA (migratory)",
-                           values = "#88A8B5")
+        scale_fill_manual(name = "",
+                          values = "#88A8B5",
+                          guide = guide_legend(order = 6),
+                          aesthetics = c("fill", "color"))
 
     }
 
@@ -442,10 +515,10 @@ server <- function(input, output, session) {
         new_scale_color() +
         new_scale_fill() +
         geom_sf(data = imma, aes(fill = "IMMA (non-migratory)", color = "IMMA (non-migratory)"), size = 1, alpha = 0.7) +
-        scale_fill_manual(name = "IMMA (non-migratory)",
-                          values = "#a3c9d9") +
-        scale_color_manual(name = "IMMA (non-migratory)",
-                           values = "#a3c9d9")
+        scale_fill_manual(name = "",
+                          values = "#a3c9d9",
+                          guide = guide_legend(order = 7),
+                          aesthetics = c("fill", "color"))
 
     }
 
@@ -457,12 +530,12 @@ server <- function(input, output, session) {
       gg <- gg +
         new_scale_color() +
         new_scale_fill() +
-        geom_sf(data = isra, aes(fill = "ISRA", color = "ISRA"),
+        geom_sf(data = isra, aes(fill = "ISRA (migratory)", color = "ISRA (migratory)"),
                 size = 1, alpha = 0.7) +
-        scale_fill_manual(name = "ISRA (migratory)",
-                          values = "#E39639") +
-        scale_color_manual(name = "ISRA (migratory)",
-                           values = "#E39639")
+        scale_fill_manual(name = "",
+                          values = "#E39639",
+                          guide = guide_legend(order = 8),
+                          aesthetics = c("fill", "color"))
 
     }
 
@@ -474,12 +547,12 @@ server <- function(input, output, session) {
       gg <- gg +
         new_scale_color() +
         new_scale_fill() +
-        geom_sf(data = isra, aes(fill = "ISRA", color = "ISRA"),
+        geom_sf(data = isra, aes(fill = "ISRA (non-migratory)", color = "ISRA (non-migratory)"),
                 size = 1, alpha = 0.7) +
-        scale_fill_manual(name = "ISRA (non-migratory)",
-                          values = "#f2a03d") +
-        scale_color_manual(name = "ISRA (non-migratory)",
-                           values = "#f2a03d")
+        scale_fill_manual(name = "",
+                          values = "#f2a03d",
+                          guide = guide_legend(order = 9),
+                          aesthetics = c("fill", "color"))
 
     }
 
@@ -493,10 +566,10 @@ server <- function(input, output, session) {
         new_scale_fill() +
         geom_sf(data = kba, aes(fill = "KBA", color = "KBA"),
                 size = 1, alpha = 0.7) +
-        scale_fill_manual(name = "KBA",
-                          values = "#d99066") +
-        scale_color_manual(name = "KBA",
-                           values = "#d99066")
+        scale_fill_manual(name = "",
+                          values = "#d99066",
+                          guide = guide_legend(order = 10),
+                          aesthetics = c("fill", "color"))
 
     }
 
@@ -509,19 +582,23 @@ server <- function(input, output, session) {
         new_scale_color() +
         new_scale_fill() +
         geom_sf(data = ebsa, aes(fill = "EBSA", color = "EBSA"), size = 1, alpha = 0.7) +
-        scale_fill_manual(name = "EBSA",
-                          values = "#517360") +
-        scale_color_manual(name = "EBSA",
-                           values = "#517360")
+        scale_fill_manual(name = "",
+                          values = "#517360",
+                          guide = guide_legend(order = 11),
+                          aesthetics = c("fill", "color"))
 
 
     }
+
+
+# DEFAULT PLOT ------------------------------------------------------------
 
     gg +
       geom_sf(data = land, fill = "grey64", color = "black") +
       coord_sf(xlim = natl_boundaries$xlim, ylim = natl_boundaries$ylim) +
       theme_bw() +
-      theme(legend.title = element_blank())
+      theme(legend.text = element_text(size = 15, color = "black"),
+            legend.title = element_text(size = 15, color = "black"))
   }) %>%
     bindEvent(input$update_plot)
 

@@ -19,7 +19,10 @@ OUTDIR <- here("Data", "Shiny_Data")
 SCENARIO_LIST <- c("ssp126", "ssp245", "ssp370", "ssp585")
 
 # Load N.Atl
-natl <- rast(here("Data", "natl_raster.tif"))
+natl <- rast(here("Data", "natl_raster.tif")) %>%
+  as.polygons() %>%
+  st_as_sf() %>%
+  st_buffer(20)
 
 # Climate warming ---------------------------------------------------------
 
