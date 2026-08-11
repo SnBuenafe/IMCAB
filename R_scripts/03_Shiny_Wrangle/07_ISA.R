@@ -67,7 +67,8 @@ ggplot() +
 
 pms <- pms %>%
   crop(., natl) %>%
-  mutate(CATEGORY = "Polymetallic Sulphides")
+  mutate(CATEGORY = "Polymetallic Sulphides") %>%
+  subset("CATEGORY")
 
 isa_exploration <- rbind(pms) # save exploration areas
 

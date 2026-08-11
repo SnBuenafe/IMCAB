@@ -30,7 +30,9 @@ land <- ne_countries(scale = "large", type = "countries")
 pssa <- arc_read("https://data-gis.unep-wcmc.org/server/rest/services/Oceanplus/IMO_Global_Distribution_of_Particularly_Sensitive_Sea_Areas__PSSA_/FeatureServer/2") %>%
   vect() %>%
   project(., crs(natl)) %>%
-  crop(., natl)
+  crop(., natl) %>%
+  rename(CATEGORY = pssa) %>%
+  subset("CATEGORY")
 
 writeVector(pssa, filename = here(OUTDIR, "pssa.gpkg"), overwrite = TRUE) # save file
 

@@ -1,6 +1,7 @@
 # Load packages
 
 library(shiny)
+library(shinycssloaders)
 library(bslib)
 library(ggplot2)
 library(dplyr)
@@ -12,6 +13,8 @@ library(tidyterra)
 library(ggnewscale)
 library(purrr)
 library(RColorBrewer)
+
+options(spinner.color="#2b8cbe", spinner.color.background="#ffffff", spinner.size=2)
 
 # Load data R scripts -----------------------------------------------------
 
@@ -101,9 +104,11 @@ ui <- page_sidebar(
                                           "Ecologically or Biologically Significant Marine Areas" = "ebsa")),
         checkboxGroupInput("use_areas",
                            "Select areas defined by other sectoral bodies:",
-                           choices = list("Vulnerable Marine Ecoystems (VME)" = "vme",
+                           choices = list("NAFO Vulnerable Marine Ecosystems (VME)" = "nafo_vmes",
+                                          "NEAFC Vulnerable Marine Ecosystems (VME)" = "neafc_vmes",
+                                          "NEAFC Seasonal Closures" = "neafc_fish_closures",
                                           "Particularly Sensitive Sea Areas (PSSA)" = "pssa",
-                                          "Areas of Particular Environmental Interest (APEI)" = "apei")),
+                                          "ISA Exploration Sites" = "isa")),
         checkboxGroupInput("abmt",
                            "Select MPAs and other areas of conservation interest",
                            choices = list("World Heritage Sites" = "world_marine_heritage_sites",
@@ -129,7 +134,7 @@ ui <- page_sidebar(
     open = "North Atlantic Plot",
     accordion_panel(
       "North Atlantic Plot",
-      plotOutput("natl_plot", width = "100%", height = "700px")
+      withSpinner(plotOutput("natl_plot", width = "100%", height = "700px"), type = 5)
     )
   ))
 
@@ -245,7 +250,7 @@ server <- function(input, output, session) {
         gg <- gg +
           new_scale_fill() +
           new_scale_color() +
-          geom_sf(data = province, aes(fill = as.factor(CATEGORY)), color = NA, alpha = 0.3, size = 0.5) +
+          geom_sf(data = province, aes(fill = as.factor(CATEGORY)), color = NA, alpha = 0.5, size = 0.5) +
           scale_fill_viridis_d(name = "Bioregion",
                                option = "A",
                                guide = guide_legend(order = 1))
@@ -429,6 +434,103 @@ server <- function(input, output, session) {
       }
 
     }
+
+
+# USE AREAS ---------------------------------------------------------------
+
+  if("nafo_vmes" %in% input$use_areas) {
+
+    # load file
+    vme <- here("Data", "Shiny_Data", "nafo_vmes.gpkg") %>%
+      vect()
+
+    gg <- gg +
+      new_scale_fill() +
+      new_scale_color() +
+      geom_sf(data = vme, aes(fill = CATEGORY, color = CATEGORY), alpha = 0.7, size = 0.5) +
+      scale_fill_manual(name = "NAFO VMEs",
+                        values = c("VMEs" = "#8C3048",
+                                   "Seamount Closures" = "#091026"),
+                        aesthetics = c("color", "fill"),
+                        guide = guide_legend(order = 12))
+
+  }
+
+  if("neafc_vmes" %in% input$use_areas) {
+
+    # load file
+    vme <- here("Data", "Shiny_Data", "neafc_vmes.gpkg") %>%
+      vect()
+
+    gg <- gg +
+      new_scale_fill() +
+      new_scale_color() +
+      geom_sf(data = vme, aes(fill = CATEGORY, color = CATEGORY), alpha = 0.7, size = 0.5) +
+      scale_fill_manual(name = "NEAFC VMEs",
+                        values = c("Altair Seamounts" = "#65695B",
+                                   "Antialtair Seamounts" = "#9CA38E",
+                                   "Mid Atlantic Ridge" = "#8A9EAB",
+                                   "Hatton-Rockall Closures" = "#4C6170"
+                                   ),
+                        aesthetics = c("color", "fill"),
+                        guide = guide_legend(order = 13))
+
+  }
+
+  if("neafc_fish_closures" %in% input$use_areas) {
+
+    # load file
+    closures <- here("Data", "Shiny_Data", "neafc_fish_closures.gpkg") %>%
+      vect()
+
+    gg <- gg +
+      new_scale_fill() +
+      new_scale_color() +
+      geom_sf(data = closures, aes(fill = CATEGORY, color = CATEGORY), alpha = 0.7, size = 0.5) +
+      scale_fill_manual(name = "NEAFC Seasonal Closures",
+                        values = c("Haddock Closures" = "#DCA5A5",
+                                   "Blue Ling Closures" = "#606B73",
+                                   "Redfish Closures" = "#E6625D"
+                        ),
+                        aesthetics = c("color", "fill"),
+                        guide = guide_legend(order = 14))
+
+  }
+
+  if("pssa" %in% input$use_areas) {
+
+    # load file
+    pssa <- here("Data", "Shiny_Data", "pssa.gpkg") %>%
+      vect()
+
+    gg <- gg +
+      new_scale_fill() +
+      new_scale_color() +
+      geom_sf(data = pssa, aes(fill = CATEGORY, color = CATEGORY), alpha = 0.7, size = 0.5) +
+      scale_fill_viridis_d(name = "Particularly Sensitive Sea Areas (PSSA)",
+                           option = "C",
+                           guide = guide_legend(order = 15),
+                           aesthetics = c("color", "fill"))
+
+  }
+
+  if("isa" %in% input$use_areas) {
+
+    # load file
+    isa <- here("Data", "Shiny_Data", "isa_exploration.gpkg") %>%
+      vect()
+
+    gg <- gg +
+      new_scale_fill() +
+      new_scale_color() +
+      geom_sf(data = isa, aes(fill = CATEGORY, color = CATEGORY), alpha = 0.7, size = 0.5) +
+      scale_fill_manual(name = "ISA Exploration Areas",
+                        values = c("Polymetallic Sulphides" = "#5E1742"),
+                        guide = guide_legend(order = 16),
+                        aesthetics = c("color", "fill"))
+
+  }
+
 
 # CLIMATE-SMART AREAS -----------------------------------------------------
 

@@ -61,7 +61,7 @@ neafc_vme_altair <- here(NEAFC_DIR, "mid-atlantic-vme-closures", "altair.shp") %
   crop(., natl) %>%
   mutate(CATEGORY = "Altair Seamounts")
 neafc_vme_altair
-plot(neafc_vme)
+plot(neafc_vme_altair)
 
 # Antialtair seamount closures
 
@@ -174,9 +174,10 @@ neafc_redfish <- here(NEAFC_DIR, "IrmingerSeaClosure-shapefiles", "RedfishClosur
 
 # Combine all closures
 
-neafc_fish_closures <- rbind(neafc_haddock, neafc_ling, neafc_redfish)
+neafc_fish_closures <- rbind(neafc_haddock, neafc_ling, neafc_redfish) %>%
+  subset("CATEGORY")
 
 ggplot() +
   geom_sf(data = neafc_fish_closures, aes(fill = CATEGORY))
 
-writeVector(neafc_closures, here(OUTDIR, "neafc_fish_closures.gpkg"), overwrite = TRUE) # save file
+writeVector(neafc_fish_closures, here(OUTDIR, "neafc_fish_closures.gpkg"), overwrite = TRUE) # save file
