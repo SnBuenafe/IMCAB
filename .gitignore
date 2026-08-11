@@ -55,7 +55,9 @@ Data/Raw/*
 *.nc
 *.tif
 *.zip
+*.gpkg
 
 # Metadata
 Data/Processed/Downloaded_ESMs/*.status
 *.DS_Store
+*.tif*
