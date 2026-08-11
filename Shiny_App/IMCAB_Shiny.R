@@ -700,7 +700,10 @@ server <- function(input, output, session) {
       coord_sf(xlim = natl_boundaries$xlim, ylim = natl_boundaries$ylim) +
       theme_bw() +
       theme(legend.text = element_text(size = 15, color = "black"),
-            legend.title = element_text(size = 15, color = "black"))
+            legend.title = element_text(size = 15, color = "black"),
+            axis.text = element_text(size = 12, color = "black"),
+            axis.ticks = element_line(linewidth = 1, color = "black"),
+            panel.border = element_rect(linewidth = 1.5, color = "black"))
   }) %>%
     bindEvent(input$update_plot)
 
