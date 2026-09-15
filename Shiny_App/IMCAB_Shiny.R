@@ -158,7 +158,7 @@ server <- function(input, output, session) {
       if("climate_refugia" %in% input$climate_smart_areas) {
 
         # load climate refugia raster
-        refugia <- here("Data", "Shiny_Data", "climate_refugia.tif") %>%
+        refugia <- here("Data", "Shiny_Data", "climate_refugia_10.tif") %>%
           rast()
 
         # subset depending on inputs
@@ -172,7 +172,7 @@ server <- function(input, output, session) {
       if("high_risk" %in% input$climate_smart_areas) {
 
         # load climate risk areas raster
-        risk <- here("Data", "Shiny_Data", "high_risk.tif") %>%
+        risk <- here("Data", "Shiny_Data", "high_risk_10.tif") %>%
           rast()
 
         # subset depending on inputs

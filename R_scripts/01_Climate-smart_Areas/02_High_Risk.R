@@ -23,7 +23,7 @@ natl <- here("Data", "natl_raster.tif") %>%
   rast()
 
 # Define parameters
-PERCENTILE <- 70 # using the upper 30th percentile threshold akin to 30x30 targets
+PERCENTILE <- 95 # using the upper 30th percentile threshold akin to 30x30 targets
 SCENARIO_LIST <- c("ssp126", "ssp245", "ssp370", "ssp585")
 
 # High climate risk areas: Global thresholds --------------------------------------

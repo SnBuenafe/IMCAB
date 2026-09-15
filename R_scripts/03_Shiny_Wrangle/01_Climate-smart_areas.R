@@ -25,7 +25,7 @@ natl <- rast(here("Data", "natl_raster.tif"))
 
 pmake_global <- function(x) {
 
-  g <- rast(here(INDIR, paste0("climate_refugia_global_", x, "_velocity.tif"))) %>%
+  g <- rast(here(INDIR, paste0("climate_refugia_global_", x, "_temporal_trend.tif"))) %>%
     subset("climate_layer") %>%
     crop(., natl, mask = TRUE)
 
@@ -45,7 +45,7 @@ refugia_global <- map(SCENARIO_LIST, pmake_global) %>%
 
 pmake_natl <- function(x) {
 
-  n <- rast(here(INDIR, paste0("climate_refugia_natl_", x, "_velocity.tif"))) %>%
+  n <- rast(here(INDIR, paste0("climate_refugia_natl_", x, "_temporal_trend.tif"))) %>%
     subset("climate_layer")
 
   names(n) <- paste0("natl_", x)
@@ -64,7 +64,7 @@ refugia_natl <- map(SCENARIO_LIST, pmake_natl) %>%
 
 refugia <- c(refugia_global, refugia_natl)
 
-writeRaster(refugia, filename = here(OUTDIR, "climate_refugia.tif"), overwrite = TRUE) # save
+writeRaster(refugia, filename = here(OUTDIR, "climate_refugia_10.tif"), overwrite = TRUE) # save
 
 # High risk areas: GLOBAL THRESHOLDS --------------------------------------
 
@@ -110,7 +110,7 @@ risk_natl <- map(SCENARIO_LIST, pmake_natl) %>%
 
 risk <- c(risk_global, risk_natl)
 
-writeRaster(risk, filename = here(OUTDIR, "high_risk.tif"), overwrite = TRUE) # save
+writeRaster(risk, filename = here(OUTDIR, "high_risk_5.tif"), overwrite = TRUE) # save
 
 
 # Adaptation hotspots: GLOBAL THRESHOLDS ----------------------------------

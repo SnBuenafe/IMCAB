@@ -23,7 +23,7 @@ natl <- here("Data", "natl_raster.tif") %>%
   rast()
 
 # Define parameters
-PERCENTILE <- 30 # using a 30th percentile threshold akin to 30x30 targets
+PERCENTILE <- 5 # using a 30th percentile threshold akin to 30x30 targets
 SCENARIO_LIST <- c("ssp126", "ssp245", "ssp370", "ssp585")
 
 # Climate refugia: Global thresholds --------------------------------------
@@ -34,16 +34,16 @@ SCENARIO_LIST <- c("ssp126", "ssp245", "ssp370", "ssp585")
 pclimate_refugia_global <- function(x) {
 
   # Load metric
-  metric <- here(INDIR, paste0("tos_ensemble_", x, "_velocity.tif")) %>%
+  metric <- here(INDIR, paste0("tos_ensemble_", x, "_temporal_trend.tif")) %>%
     rast() %>%
-    subset("voccMag") # subset raster
+    subset("slpTrends") # subset raster
 
   cr <- fFeature_CSapproach(PERCENTILE,
                             metric,
                             direction = -1 # low values = climate-smart
                             )
 
-  writeRaster(cr, filename = here("Data", "Climate-smart_Areas", paste0("climate_refugia_global_", x, "_velocity.tif")), overwrite = TRUE) # save raster
+  writeRaster(cr, filename = here("Data", "Climate-smart_Areas", paste0("climate_refugia_global_", x, "_temporal_trend.tif")), overwrite = TRUE) # save raster
 
 }
 
@@ -57,9 +57,9 @@ walk(SCENARIO_LIST, pclimate_refugia_global) # loop across scenarios
 pclimate_refugia_natl <- function(x) {
 
   # Load metric
-  metric <- here(INDIR, paste0("tos_ensemble_", x, "_velocity.tif")) %>%
+  metric <- here(INDIR, paste0("tos_ensemble_", x, "_temporal_trend.tif")) %>%
     rast() %>%
-    subset("voccMag") %>% # subset raster
+    subset("slpTrends") %>% # subset raster
     crop(., natl, mask = TRUE) # cropping to just the north atlantic
 
   cr <- fFeature_CSapproach(PERCENTILE,
@@ -67,7 +67,7 @@ pclimate_refugia_natl <- function(x) {
                             direction = -1 # low values = climate-smart
   )
 
-  writeRaster(cr, filename = here("Data", "Climate-smart_Areas", paste0("climate_refugia_natl_", x, "_velocity.tif")), overwrite = TRUE) # save raster
+  writeRaster(cr, filename = here("Data", "Climate-smart_Areas", paste0("climate_refugia_natl_", x, "_temporal_trend.tif")), overwrite = TRUE) # save raster
 
 }
 
