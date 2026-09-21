@@ -1,6 +1,6 @@
 # DESCRIPTION: Create global domain
 # Written by: Tin Buenafe (k.buenafe@uq.edu.au)
-# Last modified: 31/07/2026
+# Last modified: 16/09/2026
 
 # PRELIMINARIES -----------------------------------------------------------
 
@@ -21,12 +21,13 @@ longlat <- "EPSG:4326"
 
 # Load land shapefile
 land <- ne_countries(scale = "large", type = "countries")
+write_rds(land, here("Data", "global_land.rds")) # save land
 
 # Load oceans
 oceans <- ne_download(scale = "large", category = "physical", type = "geography_marine_polys", returnclass = "sf")
 
 # Make a box around the North Atlantic
-natl_box <- c("xmin" = -95, "xmax" = 12, "ymin" = 0, "ymax" = 70) %>%
+natl_box <- c("xmin" = -95, "xmax" = 12, "ymin" = 30, "ymax" = 70) %>%
   st_bbox() %>%
   st_as_sfc()
 st_crs(natl_box) <- longlat

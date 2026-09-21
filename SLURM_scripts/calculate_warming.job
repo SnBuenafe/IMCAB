@@ -1,0 +1,43 @@
+#!/bin/bash --login
+#SBATCH --job-name=calculate_warming
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=100G
+#SBATCH --time=01:00:00
+#SBATCH --qos=normal
+#SBATCH --partition=general
+#SBATCH --constraint=epyc3
+#SBATCH --batch=epyc3
+#SBATCH --account=a_senv_bcs
+#SBATCH -o slurm-%A_%a.output
+#SBATCH -e slurm-%A_%a.error
+#SBATCH --array=1-4
+
+# Define directories
+QRIS_DIR="/QRISdata/Q7957/Repositories"
+
+INDIR=$QRIS_DIR/IMCAB/04_sliced
+OUTDIR=$QRIS_DIR/IMCAB/05_model_warming
+
+# Print directories
+echo -e "Print directories\n"
+echo $INDIR
+echo -e "\n"
+echo $OUTDIR
+
+# Make sure all loaded modules (if any) are purged
+module purge
+
+# Load R
+module load r/4.4.0-combo-EPYC3-only
+
+# Run R script to calculate climate warming from ACM
+echo -e "\n"
+echo -e "Calculating warming...\n"
+srun Rscript 11_calculate_warming_ACM.R $INDIR
+
+# Copying files to RDM
+echo -e "Copying models...\n"
+cp $TMPDIR/results/* $OUTDIR
+echo -e "Copied models!"
