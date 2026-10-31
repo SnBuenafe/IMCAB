@@ -11,13 +11,13 @@ library(terra)
 library(tidyterra)
 
 # Define directories
-INDIR <- here("Data", "ACM", "Raw_Metrics")
-OUTDIR <- here("Data", "NATL_Layers")
+INDIR <- here("Data", "Processed", "Raw_Metrics", "ACM")
+OUTDIR <- here("Data", "Climate-smart_Areas")
 
 if(!dir.exists(OUTDIR)){dir.create(OUTDIR, recursive = TRUE)} # create directory if needed
 
 # Load helper functions
-source(here("R_scripts", "01_Climate-smart_Areas", "fFeature_CSapproach.R"))
+source(here("R_scripts", "04_Climate-smart_Areas", "fFeature_CSapproach.R"))
 
 # Define parameters
 PERCENTILE <- 10

@@ -13,7 +13,7 @@ library(purrr)
 
 # Define directories
 INDIR <- here("Data", "Raw", "MHW_Intensity")
-OUTDIR <- here("Data", "Processed", "Ensemble") # just save the masked files here so all metrics are in the same folder
+OUTDIR <- here("Data", "Processed", "Ensemble_Median") # just save the masked files here so all metrics are in the same folder
 
 # Define parameters
 SCENARIO_LIST <- c("ssp126", "ssp245", "ssp370", "ssp585")
@@ -36,12 +36,9 @@ psubset_mask <- function(x) {
   msk <- rw_mhw * glob_ras
 
   # save file
-  new_name <- paste0("tos_ensemble_", x, "_sum_mhw_intensity.tif")
+  new_name <- paste0("mhw_ensemble_", x, "_sum_mhw_intensity.tif")
   writeRaster(msk, here(OUTDIR, new_name), filetype = "GTiff", overwrite = TRUE)
 
 }
 
 walk(SCENARIO_LIST, psubset_mask)
-
-
-

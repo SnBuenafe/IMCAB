@@ -1,6 +1,6 @@
 # DESCRIPTION: Wrangling Atlantic Canada Model (ACM)
 # Written by: Tin Buenafe (k.buenafe@uq.edu.au)
-# Last modified: 16/09/2026
+# Last modified: 31/10/2026
 
 
 # Preliminaries -----------------------------------------------------------
@@ -14,7 +14,7 @@ library(hotrstuff)
 
 # Define directories
 ACM_DIR <- here("Data", "Raw", "ACM_proj4", "ACM_Raw")
-OUTDIR <- here("Data", "ACM")
+OUTDIR <- here("Data", "Processed", "ACM")
 
 if(!dir.exists(OUTDIR)){dir.create(OUTDIR, recursive = TRUE)} # create directory if needed
 
@@ -39,6 +39,7 @@ htr_regrid_esm(
 
 # Loop across files
 files <- list.files(here(OUTDIR, "Regridded"))
+if(!dir.exists(file.path(OUTDIR, "Sliced"))){dir.create(file.path(OUTDIR, "Sliced"), recursive = TRUE)} # create directory if needed
 
 pslice <- function(file) {
 
