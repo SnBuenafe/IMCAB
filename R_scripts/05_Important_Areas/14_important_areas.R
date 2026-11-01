@@ -1,6 +1,6 @@
 # DESCRIPTION: Preprocess important areas for shiny app
 # Written by: Tin Buenafe (k.buenafe@uq.edu.au)
-# Last modified: 06/08/2026
+# Last modified: 31/10/2026
 
 
 # Preliminaries -----------------------------------------------------------
@@ -45,16 +45,19 @@ ggplot() +
   coord_sf(xlim = st_bbox(imma_mig)$xlim, ylim = st_bbox(imma_mig)$ylim) +
   theme_bw()
 
-ggsave(filename = here("Figures", "IMMA_Non-migratory.png"), width = 10, height = 5)
+# ggsave(filename = here("Figures", "IMMA_Non-migratory.png"), width = 10, height = 5)
 
-imma_mig <- imma_mig %>%
-  aggregate(dissolve = TRUE) # dissolve -everything without the borders
+# imma_mig <- imma_mig %>%
+#   aggregate(dissolve = TRUE) # dissolve -everything without the borders
 
 writeVector(imma_mig, here(OUTDIR, "imma_migratory_natl.gpkg"), overwrite = TRUE) # save file
 
 # Non-migratory IMMAs
 imma_non_mig <- imma %>%
-  filter(!str_detect(Criteria, pattern = "C3"))
+  filter(!str_detect(Criteria, pattern = "C3")) %>% 
+  st_as_sf() %>% # for some reason makeValid() was not working
+  st_make_valid() %>% 
+  vect() # then coverting back to spatvector
 
 # Plot
 ggplot() +
@@ -63,10 +66,10 @@ ggplot() +
   coord_sf(xlim = st_bbox(imma_non_mig)$xlim, ylim = st_bbox(imma_non_mig)$ylim) +
   theme_bw()
 
-ggsave(filename = here("Figures", "IMMA_Migratory.png"), width = 12, height = 7)
+# ggsave(filename = here("Figures", "IMMA_Migratory.png"), width = 12, height = 7)
 
-imma_non_mig <- imma_non_mig %>%
-  aggregate(dissolve = TRUE) # dissolve everything without the borders
+# imma_non_mig <- imma_non_mig %>%
+#   aggregate(dissolve = TRUE) # dissolve everything without the borders
 
 writeVector(imma_non_mig, here(OUTDIR, "imma_non-migratory_natl.gpkg"), overwrite = TRUE) # save file
 
@@ -88,10 +91,10 @@ ggplot() +
   coord_sf(xlim = st_bbox(isra_mig)$xlim, ylim = st_bbox(isra_mig)$ylim) +
   theme_bw()
 
-ggsave(filename = here("Figures", "ISRA_Migratory.png"), width = 12, height = 7)
+# ggsave(filename = here("Figures", "ISRA_Migratory.png"), width = 12, height = 7)
 
-isra_mig <- isra_mig %>%
-  aggregate(dissolve = TRUE) # dissolve everything without the borders
+# isra_mig <- isra_mig %>%
+#   aggregate(dissolve = TRUE) # dissolve everything without the borders
 
 writeVector(isra_mig, here(OUTDIR, "isra_migratory_natl.gpkg"), overwrite = TRUE) # save file
 
@@ -106,13 +109,13 @@ ggplot() +
   coord_sf(xlim = st_bbox(isra_non_mig)$xlim, ylim = st_bbox(isra_non_mig)$ylim) +
   theme_bw()
 
-ggsave(filename = here("Figures", "ISRA_Non-migratory.png"), width = 12, height = 7)
+# ggsave(filename = here("Figures", "ISRA_Non-migratory.png"), width = 12, height = 7)
 
-isra_non_mig <- isra_non_mig %>%
-  aggregate(dissolve = TRUE) # dissolve everything without the borders
+# isra_non_mig <- isra_non_mig %>%
+#   aggregate(dissolve = TRUE) # dissolve everything without the borders
 
-ggplot() +
-  geom_sf(data = isra_non_mig, aes(fill = QuerySubcr))
+# ggplot() +
+#   geom_sf(data = isra_non_mig, aes(fill = QuerySubcr))
 
 writeVector(isra_non_mig, here(OUTDIR, "isra_non-migratory_natl.gpkg"), overwrite = TRUE) # save file
 
@@ -132,10 +135,10 @@ ggplot() +
   theme_bw() +
   theme(legend.position = "bottom")
 
-ggsave(filename = here("Figures", "EBSA.png"), width = 25, height = 10)
+# ggsave(filename = here("Figures", "EBSA.png"), width = 25, height = 10)
 
-ebsa <- ebsa %>%
-  aggregate(dissolve = TRUE) # dissolve everything without the borders
+# ebsa <- ebsa %>%
+#   aggregate(dissolve = TRUE) # dissolve everything without the borders
 
 writeVector(ebsa, here(OUTDIR, "ebsa_natl.gpkg"), overwrite = TRUE) # save file
 
@@ -154,10 +157,10 @@ ggplot() +
   coord_sf(xlim = st_bbox(kba)$xlim, ylim = st_bbox(kba)$ylim) +
   theme_bw()
 
-ggsave(filename = here("Figures", "KBA.png"), width = 25, height = 10)
+# ggsave(filename = here("Figures", "KBA.png"), width = 25, height = 10)
 
-kba <- kba %>%
-  aggregate(dissolve = TRUE) # dissolve everything without the borders
+# kba <- kba %>%
+#   aggregate(dissolve = TRUE) # dissolve everything without the borders
 
 writeVector(kba, here(OUTDIR, "kba_natl.gpkg"), overwrite = TRUE) # save file
 
