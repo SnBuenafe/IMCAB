@@ -61,3 +61,6 @@ Data/Raw/*
 Data/Processed/Downloaded_ESMs/*.status
 *.DS_Store
 *.tif*
+
+# Figures
+Figures/*
