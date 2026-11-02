@@ -1,6 +1,6 @@
-# DESCRIPTION: Cropping world marine heritage sites and MPAs to N.Atl
+# DESCRIPTION: Cropping MPAs to N.Atl
 # Written by: Tin Buenafe (k.buenafe@uq.edu.au)
-# Last modified: 10/08/2026
+# Last modified: 01/11/2026
 
 # PRELIMINARIES -----------------------------------------------------------
 
@@ -21,22 +21,6 @@ natl <- rast(here("Data", "natl_raster.tif")) %>%
   st_as_sf() %>%
   st_buffer(20)
 
-
-# World Heritage Sites ----------------------------------------------------
-
-# Load file
-wh <- here(INDIR, "WorldMarineHeritageSites_v2", "WorldMarineHeritageSites_v2.shp") %>%
-  vect()
-
-# Crop World Heritage Sites to within the N.Atl
-wh_cropped <- crop(wh, natl)
-
-writeVector(wh_cropped, filename = here(OUTDIR, "world_marine_heritage_sites.gpkg"), overwrite = TRUE) # save file
-
-ggplot() +
-  geom_spatvector(data = wh_cropped, aes(fill = FULL_NAME), color = NA) +
-  scale_fill_viridis_d(option = "A")
-
 # MPAs --------------------------------------------------------------------
 
 # Load MPAs and crop each to the N.Atl extent
@@ -56,6 +40,6 @@ mpa3 <- here(INDIR, "WDPA_WDOECM_Aug2026_Public_shp", "WDPA_WDOECM_Aug2026_Publi
   crop(., natl)
 
 mpa_all <- rbind(mpa1, mpa2, mpa3) #%>%
- # union() # TODO RUN THIS
+  # union() # TODO RUN THIS
 
 writeVector(mpa_all, filename = here(OUTDIR, "mpas.gpkg"), overwrite = TRUE) # save file

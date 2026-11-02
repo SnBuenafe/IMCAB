@@ -51,7 +51,7 @@ pclimate_refugia_natl <- function(timeframe, variable) {
     stop("\nWrong variables!")
   }
 
-  writeRaster(cr, filename = here(OUTDIR, paste0("climate_refugia_ACM_", VARIABLE, "_", timeframe, "_temporal_trend.tif")), overwrite = TRUE) # save raster
+  writeRaster(cr, filename = here(OUTDIR, paste0("climate_refugia_ACM_", VARIABLE, "_", timeframe, ".tif")), overwrite = TRUE) # save raster
 
 }
 

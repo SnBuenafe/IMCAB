@@ -1,0 +1,189 @@
+---
+title: "Shiny App Data List and Descriptions"
+format:
+    html:
+        code-fold: true
+---
+
+Below are the data layers that will be included in the Shiny App for the IMCA perspective piece.
+
+*Note: One-sentence descriptions and references for some items will be added later on*
+
+Some options that should be in the app for certain layers:
+
+- scenarios
+- discrete climate-smart layers could be viewed overlapping with each other BUT can only select one time frame and one scenario at a time. Surface and bottom layers should be able to be viewed at the same time.
+- only one continuous climate layer could be selected at a time
+    - continuous climate layers are only available from 2015-2100, but `tos` and `tob` are calculated for near-term and far-term, so those need to be distinguished in the options
+- 'important areas' could be viewed overlapping with each other
+- 'sectoral areas' could be viewed overlapping with each other
+- ABMTs could be viewed overlapping with each other
+
+## Discrete 'climate-smart layers'
+
+1. **Climate refugia** defined using global Earth System Models (ESMs)
+
+    Used the 'feature' approach from Buenafe et al. (2023); this is a species-agnostic approach (i.e., no biodiversity data is required). A **10th percentile** threshold was set using the North Atlantic as the boundaries for setting the threshold. This means that the climate refugia identified here are the areas with low rates of climate warming (i.e., upper 10th percentile) within the N. Atlantic.
+
+    Layers:
+
+    - Surface
+    - Bottom
+
+    Time frames:
+    
+    - Near-future (2015-2050)
+    - Far-future (2051-2100)
+
+    Scenarios:
+
+    - SSP1-2.6
+    - SSP2-4.5
+    - SSP3-7.0 (set as default; this is what's on the manuscript)
+    - SSP5-8.5
+
+2. **Climate refugia** defined using a regional climate model, the Atlantic Canada Model
+
+    Used the 'feature' approach from Buenafe et al. (2023) (similar to above). A **10th percentile** threshold was set using the extent of the ACM.
+
+    Layers:
+
+    - Surface
+    - Bottom
+
+    Time frames:
+    
+    - Near-future (2015-2050)
+    - Far-future (2051-2100)
+
+    Scenario
+
+    - 1pct to 2x CO2 doubling experiment (roughly RCP6)
+
+3. **Climate-adaptation hotspots**
+
+## Continuous 'climate-smart layers'
+
+1. Rate of climate warming ($\Delta$ &deg;C yr^-1^)
+
+    Layers:
+    - Surface
+    - Bottom
+
+    Time frames:
+
+    - Near-future (2015-2050)
+    - Far-future (2051-2100)
+
+    Scenarios:
+
+    - SSP1-2.6
+    - SSP2-4.5
+    - SSP3-7.0
+    - SSP5-8.5
+
+2. Rate of ocean acidification ($\Delta$ pH yr^-1^)
+
+    Scenarios:
+
+    - SSP1-2.6
+    - SSP2-4.5
+    - SSP3-7.0
+    - SSP5-8.5
+
+3. Rate of ocean deoxygenation ($\Delta$ O~2~ yr^-1^)
+
+4. Rate of change in integrated net primary productivity ($\Delta$ NPP yr^-1^)
+
+    Vertically integrated total primary (organic carbon) production by phytoplankton (in mol m~-2~ s~-1~)
+
+5. Rate of change in cumulative marine heatwave intensity ($\Delta$ Cumulative MHW intensity yr^-1^)
+
+    Annual cumulative MHW intensity is calculated as the sum of intensity per year for all MHW days (Hobday et al., 2016).
+
+## 'Important Areas'
+
+All within the extent of the North Atlantic. **Note** that in the OG Shiny App, I dissolved the borders and showed each layer as "flat" (no categories), but for the new Shiny App, if it won't add too much complexity, it would be good to show the `Criteria` for IMMAs and ISRAs, the `NAME` for EBSAs, and the `KbaClass` for KBAs.
+
+1. Important Marine Mammal Areas (IMMA)
+
+Separating this into:
+
+- Migratory
+- Non-migratory
+
+2. Important Shark and Ray Areas (ISRA)
+
+Separating this into:
+
+- Migratory
+- Non-migratory
+
+3. Key Biodiversity Areas (KBA)
+
+4. Ecologically and Biologically Significant Marine Areas (EBSAs)
+
+## Sectoral areas
+
+1. NAFO closures
+
+Separated into:
+
+- VME closures
+- Seamount closures
+
+2. NEAFC closures
+
+Separated into:
+
+- Altair seamount closures
+- Antialtair seamount closures
+- Mid-atlantic ridge VMEs
+- Hatton Rockall Closures
+
+3. International Seabed Authority (ISA) exploration sites
+
+All areas are "Polymetallic sulphide Contract Areas" as most of the ISA Areas of Particular Environmental Interest, Reserved Areas and Exploration Areas are not in the N. Atlantic.
+
+## Area-based management tools
+
+1. NEAFC Seasonal Fisheries Closures
+
+Separated into:
+
+- Haddock closures
+- Blue Ling closures
+- Redfish closures
+
+2. Marine Protected Areas (MPAs)
+
+Separated into:
+
+- IUCN Categories
+
+## Summary of shiny app data layers
+One-sentence description with references of each data layer used.
+
+| Full layer name | File name (in RDM) | Description | Reference |
+| --------------- | ------------------ | ----------- | --------- |
+| Climate refugia (ESMs) - Surface | `climate_refugia_ESM_tos_*` | .... | .... |
+| Climate refugia (ESMs) - Bottom | `climate_refugia_ESM_tob_*` | .... | .... |
+| Climate refugia (ACM) - Surface | `climate_refugia_ACM_tos_*` | .... | .... |
+| Climate refugia (ACM) - Bottom | `climate_refugia_ACM_tob_*` | .... | .... |
+| Climate-adaptation hotspots | `climate_adaptation_hotspots_natl_*` | .... | .... | 
+| Rate of climate warming  - Surface | `tos_ensemble_*_roc.tif` | .... | .... |
+| Rate of climate warming  - Bottom | `tob_ensemble_*_roc.tif` | .... | .... |
+| Rate of ocean acidification - Surface | `phos_ensemble_*_roc.tif` | .... | .... |
+| Rate of ocean deoxygenation — Surface | `o2os_ensemble_*_roc.tif` | .... | .... |
+| Rate of change in NPP — Integrated | `intpp_ensemble_*_roc.tif` | .... | .... |
+| Rate of change in Annual MHW Intensity | `mhw_ensemble_*_sum_mhw_intensity.tif` | .... | .... |
+| IMMA - Migratory | `imma_migratory_natl.gpkg` | .... | .... |
+| IMMA - Non-migratory | `imma_non-migratory_natl.gpkg` | .... | .... |
+| ISRA - Migratory | `isra_migratory_natl.gpkg` | .... | .... |
+| ISRA - Non-migratory | `isra_non-migratory_natl.gpkg` | .... | .... |
+| EBSA | `ebsa_natl.gpkg` | .... | .... |
+| KBA | `kba_natl.gpkg` | .... | .... |
+| NAFO Closures | `nafo_closures.gpkg` | .... | .... |
+| NEAFC Closures | `neafc_closures.gpkg` | .... | .... |
+| ISA Exploration Sites | `isa_exploration.gpkg` | .... | .... |
+| NEAFC Seasonal Fisheries Closures | `neafc_fish_closures.gpkg` | .... | .... |

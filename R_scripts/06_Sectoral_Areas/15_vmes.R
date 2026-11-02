@@ -1,6 +1,6 @@
-# DESCRIPTION: Clean up RFMO areas
+# DESCRIPTION: Clean up VME/closures
 # Written by: Tin Buenafe (k.buenafe@uq.edu.au)
-# Last modified: 11/08/2026
+# Last modified: 01/11/2026
 
 
 # Preliminaries -----------------------------------------------------------
@@ -12,6 +12,7 @@ library(terra)
 library(tidyterra)
 library(rnaturalearth)
 library(readxl)
+library(sf)
 
 # Define directories
 NAFO_DIR <- here("Data", "Raw", "VMEs", "NAFO")
@@ -49,8 +50,7 @@ nafo_closures <- rbind(nafo_vme, nafo_seamounts)
 ggplot() +
   geom_sf(data = nafo_closures, aes(fill = CATEGORY))
 
-writeVector(nafo_closures, here(OUTDIR, "nafo_vmes.gpkg"), overwrite = TRUE) # save file
-
+writeVector(nafo_closures, here(OUTDIR, "nafo_closures.gpkg"), overwrite = TRUE) # save file
 
 # NEAFC closures ----------------------------------------------------------
 
@@ -121,7 +121,7 @@ neafc_closures <- rbind(neafc_vme_altair, neafc_vme_antialtair, neafc_vme_midmar
 ggplot() +
   geom_sf(data = neafc_closures, aes(fill = CATEGORY))
 
-writeVector(neafc_closures, here(OUTDIR, "neafc_vmes.gpkg"), overwrite = TRUE) # save file
+writeVector(neafc_closures, here(OUTDIR, "neafc_closures.gpkg"), overwrite = TRUE) # save file
 
 # try plotting everything
 ggplot() +
@@ -133,51 +133,3 @@ ggplot() +
   geom_sf(data = neafc_vme_southernmar, color = "yellow", size = 2, fill = NA) +
   geom_sf(data = neafc_hr_closures, color = "skyblue", size = 2, fill = NA) +
   coord_sf(xlim = st_bbox(natl)$xlim, ylim = st_bbox(natl)$ylim)
-
-# NEAFC Seasonal closures
-
-# Haddock closures
-
-neafc_haddock <- here(NEAFC_DIR, "haddock_box.xlsx") %>%
-  read_excel()
-
-neafc_haddock <- c(min(neafc_haddock$LON), max(neafc_haddock$LON), min(neafc_haddock$LAT), max(neafc_haddock$LAT)) %>%
-  ext() %>%
-  as.polygons(crs = crs(natl))
-
-neafc_haddock$CATEGORY = "Haddock Closures"
-
-# Blue ling seasonal closures
-
-neafc_ling <- here(NEAFC_DIR, "blue_ling_seasonal_closure.xlsx") %>%
-  read_excel() %>%
-  mutate(LAT_SPLIT = str_split(LAT, "[^0-9]+"),
-         LON_SPLIT = str_split(LON, "[^0-9]+")) %>%  # convert to decimal degrees
-  unnest_wider(c(LAT_SPLIT, LON_SPLIT), names_sep = "_") %>%
-  mutate(across(starts_with("LAT_"), ~as.numeric(.x))) %>%
-  mutate(across(starts_with("LON_"), ~as.numeric(.x))) %>%
-  mutate(LAT = LAT_SPLIT_1 + (LAT_SPLIT_2/60) + (LAT_SPLIT_3/3600),
-         LON = -(LON_SPLIT_2 + (LON_SPLIT_3/60) + (LON_SPLIT_4/3600)))
-
-neafc_ling <- c(min(neafc_ling$LON), max(neafc_ling$LON), min(neafc_ling$LAT), max(neafc_ling$LAT)) %>%
-  ext() %>%
-  as.polygons(crs = crs(natl))
-
-neafc_ling$CATEGORY = "Blue Ling Closures"
-
-# Redfish Closures (in Irminger Sea)
-
-neafc_redfish <- here(NEAFC_DIR, "IrmingerSeaClosure-shapefiles", "RedfishClosure.shp") %>%
-  vect() %>%
-  crop(., natl) %>%
-  mutate(CATEGORY = "Redfish Closures")
-
-# Combine all closures
-
-neafc_fish_closures <- rbind(neafc_haddock, neafc_ling, neafc_redfish) %>%
-  subset("CATEGORY")
-
-ggplot() +
-  geom_sf(data = neafc_fish_closures, aes(fill = CATEGORY))
-
-writeVector(neafc_fish_closures, here(OUTDIR, "neafc_fish_closures.gpkg"), overwrite = TRUE) # save file

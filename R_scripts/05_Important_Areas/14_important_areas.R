@@ -100,7 +100,10 @@ writeVector(isra_mig, here(OUTDIR, "isra_migratory_natl.gpkg"), overwrite = TRUE
 
 # Non-migratory ISRAs
 isra_non_mig <- isra %>%
-  filter(!str_detect(QuerySubcr, pattern = "C4"))
+  filter(!str_detect(QuerySubcr, pattern = "C4")) %>% 
+  st_as_sf() %>% # for some reason makeValid() was not working
+  st_make_valid() %>% 
+  vect() # then coverting back to spatvector
 
 # Plot
 ggplot() +
