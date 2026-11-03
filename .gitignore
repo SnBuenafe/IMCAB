@@ -60,7 +60,7 @@ Data/Raw/*
 # Metadata
 Data/Processed/Downloaded_ESMs/*.status
 *.DS_Store
-*.tif*
+*.tif.aux.xml
 
 # Figures
 Figures/*

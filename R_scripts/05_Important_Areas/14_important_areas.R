@@ -105,6 +105,14 @@ isra_non_mig <- isra %>%
   st_make_valid() %>% 
   vect() # then coverting back to spatvector
 
+# Remove invalid polygon
+x <- which(is.valid(isra_non_mig))
+isra_non_mig <- isra_non_mig[x]
+
+# Remove Norway Jurisdiction (invalid polygon as well)
+isra_non_mig <- isra_non_mig %>% 
+  filter(Jurisdicti != "Norway")
+
 # Plot
 ggplot() +
   geom_sf(data = isra_non_mig, aes(fill = Criteria), color = NA) +
@@ -112,7 +120,7 @@ ggplot() +
   coord_sf(xlim = st_bbox(isra_non_mig)$xlim, ylim = st_bbox(isra_non_mig)$ylim) +
   theme_bw()
 
-# ggsave(filename = here("Figures", "ISRA_Non-migratory.png"), width = 12, height = 7)
+ggsave(filename = here("Figures", "ISRA_Non-migratory.png"), width = 12, height = 7)
 
 # isra_non_mig <- isra_non_mig %>%
 #   aggregate(dissolve = TRUE) # dissolve everything without the borders

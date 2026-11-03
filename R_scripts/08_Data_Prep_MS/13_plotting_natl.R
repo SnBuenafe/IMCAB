@@ -13,7 +13,7 @@ library(tidyterra)
 library(ggnewscale)
 
 # Directories
-LAYER_DIR <- here("Data", "NATL_Layers")
+LAYER_DIR <- here("Data", "Climate-smart_Areas")
 FIG_DIR <- here("Figures")
 
 # Load land

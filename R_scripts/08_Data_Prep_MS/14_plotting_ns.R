@@ -13,7 +13,7 @@ library(tidyterra)
 library(ggnewscale)
 
 # Directories
-LAYER_DIR <- here("Data", "NATL_Layers")
+LAYER_DIR <- here("Data", "Climate-smart_Areas")
 FIG_DIR <- here("Figures")
 
 # Load land
@@ -62,7 +62,7 @@ pplot_bottom <- function(TIMEFRAME) {
     as.polygons(., aggregate = TRUE) %>%
     union()
 
-  ACM <- here(LAYER_DIR, paste0("climate_refugia_ACM_", VARIABLE, "_", TIMEFRAME, "_temporal_trend.tif")) %>%
+  ACM <- here(LAYER_DIR, paste0("climate_refugia_ACM_", VARIABLE, "_", TIMEFRAME, ".tif")) %>%
     rast() %>%
     subset("climate_layer") %>%
     mutate(climate_layer = ifelse(climate_layer == 0, yes = NA, no = climate_layer))
@@ -123,7 +123,7 @@ pplot_surface <- function(TIMEFRAME) {
     as.polygons(., aggregate = TRUE) %>%
     union()
 
-  ACM <- here(LAYER_DIR, paste0("climate_refugia_ACM_", VARIABLE, "_", TIMEFRAME, "_temporal_trend.tif")) %>%
+  ACM <- here(LAYER_DIR, paste0("climate_refugia_ACM_", VARIABLE, "_", TIMEFRAME, ".tif")) %>%
     rast() %>%
     subset("climate_layer") %>%
     mutate(climate_layer = ifelse(climate_layer == 0, yes = NA, no = climate_layer))
